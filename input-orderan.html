@@ -317,13 +317,13 @@ function drawRekap(){
  <p class="n" style="margin-top:10px">UNTUNG = Cair − Total Modal. Order yang belum cair dihitung minus sementara. Rekap ini mencakup semua Frog di bulan yang dipilih.</p>`;
 }
 /* ---- tabel rekap seperti sheet ---- */
-const COLS=["TGL","Frog ke -","Nama","no pesanan","pcs","Variasi","desain","Kartu","Finishing","label/catatan","Modal satuan","Platform","Status","Total Modal","Jual Frog","Cair","UNTUNG","ID"];
+const COLS=["TGL","Frog ke -","Platform","no pesanan","Nama","pcs","Kartu","Finishing","Variasi","desain","label/catatan","Status","Modal satuan","Total Modal","Jual Frog","Cair","UNTUNG"];
 function drawTable(){
  const v=sortRows(vis()),mon=x=>x===""||x==null?"":rp(x),td=(x,c)=>`<td${c?` class="${c}"`:""}>${x}</td>`;
- const rows=v.map(c=>{const x=calc(c);return "<tr>"+td(esc(dmyFull(c.tgl)))+td(esc(c.frog))+td(esc(c.nama))+td(esc(c.noPesanan))+td(esc(c.pcs||1),"num")+td(esc(c.variasi))+td(esc(c.desain),"desc")+td(esc(c.kartu))+td(esc(c.finishing))+td(esc(c.catatan))+td(mon(c.modal),"num")+td(esc(c.platform))+td(esc(c.status))+td(rp(x.total),"num")+td(mon(c.jual),"num")+td(mon(c.cair),"num")+td(rp(x.untung),"num")+td(esc(c.id))+"</tr>"}).join("");
+ const rows=v.map(c=>{const x=calc(c);return "<tr>"+td(esc(dmyFull(c.tgl)))+td(esc(c.frog))+td(esc(c.platform))+td(esc(c.noPesanan))+td(esc(c.nama))+td(esc(c.pcs||1),"num")+td(esc(c.kartu))+td(esc(c.finishing))+td(esc(c.variasi))+td(esc(c.desain),"desc")+td(esc(c.catatan))+td(esc(c.status))+td(mon(c.modal),"num")+td(rp(x.total),"num")+td(mon(c.jual),"num")+td(mon(c.cair),"num")+td(rp(x.untung),"num")+"</tr>"}).join("");
  const a=agg(v);
- $("rtbl").innerHTML=`<thead><tr>${COLS.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="18" class="n">Belum ada data</td></tr>`}</tbody>
- <tfoot><tr><td colspan="4">TOTAL${flt!==""?" "+frogName(flt):""}</td><td class="num">${nf(a.pcs)}</td><td colspan="8"></td><td class="num">${rp(a.total)}</td><td class="num">${rp(a.jual)}</td><td class="num">${rp(a.cair)}</td><td class="num">${rp(a.untung)}</td><td></td></tr></tfoot>`;
+ $("rtbl").innerHTML=`<thead><tr>${COLS.map(h=>`<th>${h}</th>`).join("")}</tr></thead><tbody>${rows||`<tr><td colspan="17" class="n">Belum ada data</td></tr>`}</tbody>
+ <tfoot><tr><td colspan="5">TOTAL${flt!==""?" "+frogName(flt):""}</td><td class="num">${nf(a.pcs)}</td><td colspan="7"></td><td class="num">${rp(a.total)}</td><td class="num">${rp(a.jual)}</td><td class="num">${rp(a.cair)}</td><td class="num">${rp(a.untung)}</td></tr></tfoot>`;
 }
 function sortRows(l){if(!sortBy)return l;const a=l.slice(),f=c=>+c.frog||0,d=c=>String(c.tgl||"");
  const cmp={tglD:(x,y)=>d(y).localeCompare(d(x))||f(y)-f(x),tglA:(x,y)=>d(x).localeCompare(d(y))||f(x)-f(y),frogD:(x,y)=>f(y)-f(x)||d(y).localeCompare(d(x)),frogA:(x,y)=>f(x)-f(y)||d(x).localeCompare(d(y)),nama:(x,y)=>String(x.nama).localeCompare(String(y.nama),"id")}[sortBy];
