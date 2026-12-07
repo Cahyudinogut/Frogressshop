@@ -31,6 +31,8 @@ button{cursor:pointer}
 .warnt{background:#fbe0e0;color:#a33;font-weight:700}
 .x{border:0;background:#eef3f0;border-radius:6px;padding:2px 8px}
 .x:hover{background:#f6bcbc}
+.fsum{background:#eef6f1;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:13px;line-height:1.7}
+.fh{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:2px}
 .kv{font-size:12.5px;font-weight:800;color:#33443b;margin:1px 0}
 .mod{font-size:12.5px;font-weight:800;color:var(--gd);margin:2px 0}
 #logoFb{display:none;align-items:center;gap:8px}
@@ -230,10 +232,10 @@ let cfg=ld("fp-cfg",{}),month=ld("fp-month",""),months=ld("fp-months",[]),cards=
 const STD3D=["3D Auto 1s","3D Auto 2s"];
 function ren(n){return String(n??"").replace(/\bEmboss\b/gi,"3D").replace(/3D[\s-]*Image/gi,"3D Auto").replace(/\b([12])\s*sisi\b/gi,"$1s").replace(/\s+/g," ").trim()}
 /* Baris "PVC-3D-Image/Glossy" di sheet jadi dua pilihan finishing dengan harga yang sama */
-function expand(list){const o=[];list.forEach(p=>{
+function expand(list){const o=[],autos=[];list.forEach(p=>{
  if(/3d-?image\s*\/\s*glossy/i.test(p.kategori)){["PVC - Glossy","PVC - 3D Auto"].forEach(k=>o.push({...p,kategori:k}))}
  else if(/^pvc\s*doff$/i.test(p.kategori))o.push({...p,kategori:"PVC - Doff"});
- else o.push({...p,kategori:ren(p.kategori)})});return o}
+ else{const kn=ren(p.kategori);o.push({...p,kategori:kn});const g=/^Glossy ([12])s$/i.exec(kn);if(g)autos.push({...p,kategori:"3D Auto "+g[1]+"s"})}});return o.concat(autos)}
 prices=expand(pricesRaw);
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 function toast(t){const e=$("toast");e.textContent=t;e.style.display="block";clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display="none",3500)}
@@ -296,6 +298,21 @@ function drawBoard(){
 /* ---- rekap sidebar ---- */
 function rowHTML(label,a,attr,cls){return `<tr ${attr||""} class="${cls||""}"><td>${label}</td><td>${a.pcs}</td><td>${nf(a.jual)}</td><td>${nf(a.total)}</td><td class="${a.untung<0?"neg":""}">${nf(a.untung)}</td></tr>`}
 const THEAD=l=>`<thead><tr><th>${l}</th><th>Pcs</th><th>Jual Frog</th><th>Total Modal</th><th>Untung</th></tr></thead>`;
+function frogData(){
+ const m=new Map();let skip=0;
+ cards.filter(c=>fk(c)===flt).forEach(c=>{
+  if(c.status==="Cancel sistem"){skip++;return}
+  const k=c.kartu||"(tanpa produk)",f=ren(c.finishing||""),key=k+"|"+f,e=m.get(key)||{k,f,n:0};e.n+=(+c.pcs||1);m.set(key,e)});
+ const lines=[...m.values()].sort((a,b)=>a.k.localeCompare(b.k)||a.f.localeCompare(b.f)).map(e=>`${e.n} ${e.k}${e.f&&e.f!=="None"?"-"+e.f:""}`);
+ return{lines,skip}
+}
+function frogSummary(){
+ if(flt==="")return"";
+ const{lines,skip}=frogData();
+ return `<div class="fsum"><div class="fh"><b>Kartu-varian ${frogName(flt)}</b><button class="b" id="fCopy" style="padding:4px 14px">Salin</button></div>${lines.length?lines.map(l=>`<div>${esc(l)}</div>`).join(""):'<div class="n">Belum ada order.</div>'}${skip?`<div class="n" style="margin-top:4px">Tidak termasuk ${skip} order Cancel sistem.</div>`:""}</div>`
+}
+async function copyText(t){try{await navigator.clipboard.writeText(t)}catch(e){const a=document.createElement("textarea");a.value=t;a.style.cssText="position:fixed;opacity:0";document.body.appendChild(a);a.select();try{document.execCommand("copy")}catch(_){}a.remove()}toast("Disalin ke clipboard")}
+$("tabRekap").addEventListener("click",e=>{if(e.target.id==="fCopy"){const l=frogData().lines;copyText(frogName(flt)+"\n"+l.join("\n"))}});
 function prodList(){const m={};cards.forEach(c=>{const k=c.kartu||"(tanpa produk)";m[k]=(m[k]||0)+(+c.pcs||1)});const e=Object.entries(m).sort((a,b)=>b[1]-a[1]);return e.length?e.map(([k,v])=>`<tr><td>${esc(k)}</td><td>${String(v).padStart(2,"0")}</td></tr>`).join(""):'<tr><td colspan="2" class="n">Belum ada data</td></tr>'}
 function drawRekap(){
  const keys=[...new Set(cards.map(fk))].sort((a,b)=>a-b);
@@ -305,7 +322,7 @@ function drawRekap(){
  const names=[...PLATS.map(p=>p[0])];cards.forEach(c=>{const p=c.platform||"(tanpa platform)";if(!names.includes(p))names.push(p)});
  const platRows=names.map(p=>{const l=cards.filter(c=>(c.platform||"(tanpa platform)")===p);return l.length?rowHTML(esc(p),agg(l)):""}).join("");
  $("tabRekap").innerHTML=`<label class="n" for="fFilter">Filter Frog (deck dan tabel rekap)</label>
- <select id="fFilter"><option value="">Semua Frog</option>${keys.map(k=>`<option value="${k}"${k===flt?" selected":""}>${frogName(k)}</option>`).join("")}</select>
+ <select id="fFilter"><option value="">Semua Frog</option>${keys.map(k=>`<option value="${k}"${k===flt?" selected":""}>${frogName(k)}</option>`).join("")}</select>${frogSummary()}
  <h4>Jumlah per Frog <span class="n">(ketuk baris untuk memfilter)</span></h4>
  <table class="st">${THEAD("Frog")}<tbody>${frogRows||'<tr><td colspan="5" class="n">Belum ada data</td></tr>'}</tbody></table>
  <h4>Total semua Frog</h4>
