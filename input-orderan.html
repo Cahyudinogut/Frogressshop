@@ -176,6 +176,8 @@ body.noside #fbar{padding-right:40px}
 .fcol{flex:0 0 min(100%,540px);min-width:0}
 .fpv{flex:1;min-width:0;position:sticky;top:0}
 .fpv[hidden]{display:none}
+.fcust[hidden]{display:none}.fcust{background:#f6faf7;border-radius:12px;padding:2px 10px 10px;margin-top:8px}
+#mAddr{z-index:120}
 #fpvWrap{position:relative;overflow:hidden;margin-top:8px;border-radius:12px;border:1px solid var(--ln);background:#e9f0ec}
 #fpvPaper{position:absolute;left:0;top:0;transform-origin:0 0}
 .g4{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
@@ -259,7 +261,7 @@ body.noside #fbar{padding-right:40px}
  <div class="ivsec">Pengirim <span class="n" style="font-weight:600">(kosong = pakai Data toko di invoice)</span></div>
  <div class="g2"><div><label>Nama pengirim</label><input id="adFromN" autocomplete="off"></div><div><label>Kontak pengirim</label><input id="adFromT" autocomplete="off"></div></div>
  <div id="adWrap"><div id="adPaper" class="adr"></div></div>
- <div class="foot"><span><button class="b alt" id="adSave" type="button">Simpan ke Customer</button> <button class="x" id="adClear" type="button">Kosongkan</button></span><span><button class="b alt" id="adPng" type="button">Simpan gambar</button> <button class="b" id="adPrint" type="button">Cetak A5</button></span></div>
+ <div class="foot"><span><button class="b alt" id="adReset" type="button" title="Kembalikan ke data customer di database">↺ Data customer</button> <button class="b alt" id="adSave" type="button">Simpan ke Customer</button> <button class="x" id="adClear" type="button">Kosongkan</button></span><span><button class="b alt" id="adPng" type="button">Simpan gambar</button> <button class="b" id="adPrint" type="button">Cetak A5</button></span></div>
 </div></div>
 
 <div class="modal" id="mCfg"><div class="box">
@@ -289,6 +291,11 @@ body.noside #fbar{padding-right:40px}
  <label>Nama <i>*</i> <span class="n">(ketik untuk mencari customer tersimpan)</span></label><div class="sgw"><input id="fNama" maxlength="100" autocomplete="off"><div class="sg" id="sgNama" hidden></div></div>
  <label>No pesanan (jadi ID order) <i>*</i></label><input id="fNo" placeholder="Nomor pesanan dari marketplace" autocomplete="off"><div class="warn" id="noWarn" hidden></div>
  <label>Platform <i>*</i></label><div class="pfs" id="plat"></div><input type="hidden" id="fPlat">
+<div id="fCust" class="fcust" hidden><div class="ivsec" style="margin-top:10px">Data customer <span class="n" style="font-weight:600">(order Offline · sinkron dengan database Customer)</span></div>
+ <div class="g2"><div><label>No. telepon / WA</label><input id="fTel" inputmode="tel" autocomplete="off"></div><div><label>&nbsp;</label><button class="b alt" id="fCustReset" type="button" title="Kembalikan ke data customer di database" style="width:100%">↺ Kembalikan data customer</button></div></div>
+ <label>Alamat pengiriman</label><textarea id="fAlamat" rows="2" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos" style="resize:vertical"></textarea>
+ <div id="fCustInfo" class="n" style="margin-top:3px"></div>
+ <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px"><button class="b alt" id="fCustSave" type="button">Simpan ke database Customer</button><button class="b alt" id="fCustLbl" type="button">🏷 Cetak label</button></div></div>
  <label>Item pesanan <i>*</i> <span class="n">(satu no pesanan boleh banyak produk / finishing)</span></label>
  <div id="items"></div>
  <button type="button" class="b alt" id="addItem" style="margin-top:8px;width:100%">+ Tambah item (produk / finishing lain)</button>
@@ -388,8 +395,8 @@ function cardHTML(c){
  const meta=[c.frog!==""&&c.frog!=null?"Frog ke-"+c.frog:"",(c.pcs||1)+" pcs",c.variasi].filter(Boolean).join(" · ");
  const tags=[c.platform,dmy(c.tgl),c.noPesanan?"#"+String(c.noPesanan).slice(-6):"",nn(c.cair)?"Cair "+rp(c.cair)+(c.tglCair?" · "+dmy(c.tglCair):""):"",c.noPesanan&&ocount[c.noPesanan]>1?ocount[c.noPesanan]+" item":""].filter(Boolean).map(t=>`<span class="tag">${esc(t)}</span>`).join("");
  return `<div class="card" data-id="${c.id}" draggable="true"><button class="cm" data-a="cm" title="Minimize deck" aria-label="Minimize deck">−</button>${c.thumb?`<img class="th" src="${c.thumb}" alt="Lihat desain" draggable="false">`:`<div class="th">Tanpa</div>`}
- <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div><p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&(!orderCair(c)||!orderTgl(c))?'<span class="tag warnt">Cair / tgl cair belum diisi</span>':""}</div>
- <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button>${isOff(c)?'<button data-a="inv" title="Buat invoice">Invoice</button>':""}<button data-a="del" class="del">Hapus</button></div></div></div>`;
+ <div class="ct"><h3>${esc(c.nama)}</h3><div class="kv">${esc([c.kartu,ren(c.finishing||"")].filter(Boolean).join(" - "))}</div><div class="mod">${moneyLine(c)}</div><div class="meta">${esc(meta)}</div>${isOff(c)?custLine(c):""}<p class="ds">${esc(c.desain)}</p><div class="tags">${tags}${stOf(c)==="Selesai"&&(!orderCair(c)||!orderTgl(c))?'<span class="tag warnt">Cair / tgl cair belum diisi</span>':""}</div>
+ <div class="act"><button data-a="prev" aria-label="Status sebelumnya">◀</button><button data-a="next" aria-label="Status berikutnya">▶</button><button data-a="edit">Ubah</button><button data-a="dup" title="Tambah item (produk/finishing lain) di no pesanan ini">+ Item</button>${isOff(c)?'<button data-a="inv" title="Buat invoice">Invoice</button><button data-a="lbl" title="Cetak label alamat">Label</button>':""}<button data-a="del" class="del">Hapus</button></div></div></div>`;
 }
 const visDrafts=()=>drafts.filter(d=>d.sheet===month&&(flt===""||fk(d)===flt)&&match({...fi(d),...d}));
 const fi=x=>x.items&&x.items[0]?x.items[0]:x;
@@ -583,6 +590,7 @@ $("board").addEventListener("click",e=>{
  if(b.dataset.a==="mm"){const st=col.dataset.st;minim[st]=!minim[st];cards.filter(c=>stOf(c)===st).forEach(c=>delete cmin[c.id]);sv("fp-min",minim);sv("fp-cmin",cmin);drawBoard();return}
  if(b.dataset.a==="add")openForm(null,col.dataset.st);
  if(b.dataset.a==="inv")openInvoice(card.dataset.id);
+ if(b.dataset.a==="lbl"){const c=cards.find(x=>x.id===card.dataset.id);if(c){const o=ordCustOf(c.noPesanan,c.nama);openAddrFor({nama:c.nama,tel:o.tel,alamat:o.alamat,ref:c.noPesanan,isi:itemsText(orderRows(c))})}}
  if(b.dataset.a==="edit")openForm(card.dataset.id);
  if(b.dataset.a==="dup")openForm(card.dataset.id,null,null,null,null,true);
  if(b.dataset.a==="del"){const c=cards.find(x=>x.id===card.dataset.id);if(c&&confirm(`Hapus order "${c.nama}" juga dari sheet?`)){cards=cards.filter(x=>x.id!==c.id);render();push({action:"delete",id:c.id})}}
@@ -626,7 +634,7 @@ function fill(sel,list,cur,ph){const l=list.slice();if(cur&&!l.includes(cur))l.p
 function finList(k){let l=k?uniq(prices.filter(p=>kk(norm(p.variasi))===kk(k)).map(p=>p.kategori)):uniq(prices.map(p=>p.kategori));
  if(k&&l.length&&!l.every(x=>x==="None"||/^pvc/i.test(x)))STD3D.forEach(x=>{if(!l.includes(x))l.push(x)});
  if(!l.includes("None"))l.push("None");return l}
-function drawPlat(){const cur=$("fPlat").value,l=PLATS.slice();if(cur&&!l.some(p=>p[0]===cur))l.push([cur,"#eef3f0"]);
+function drawPlat(){const cur=$("fPlat").value,l=PLATS.slice();$("fCust").hidden=!isOff({platform:cur});if(cur&&!l.some(p=>p[0]===cur))l.push([cur,"#eef3f0"]);
  $("plat").innerHTML=l.map(([n,c])=>`<button type="button" class="pf${n===cur?" on":""}" data-v="${esc(n)}" style="--pc:${c}">${esc(n)}</button>`).join("")}
 $("plat").addEventListener("click",e=>{const b=e.target.closest(".pf");if(!b)return;$("fPlat").value=b.dataset.v;drawPlat();fpvSoon()});
 let editId=null,thumb="",bigImg="",bigNew=false,fitems=[],origRows=[];
@@ -714,14 +722,14 @@ function openForm(id,st,pre,dt,did,addItem){
  if(!fitems.length)fitems.push(newItem());
  if(addItem)fitems.push(newItem(fitems[fitems.length-1].desain));
  setThumb(c?c.thumb:"",did&&c?c.big:"");bigNew=!!(did&&c&&c.big);
- drawPlat();drawItems();checkNo();formSnap=JSON.stringify(formData());openM($("mForm"));$("mForm").querySelector(".box").scrollTop=0;
+ loadFCust();drawPlat();drawItems();checkNo();formSnap=JSON.stringify(formData());openM($("mForm"));$("mForm").querySelector(".box").scrollTop=0;
  if(addItem){const l=$("items").lastElementChild;l&&l.scrollIntoView({block:"center"})}
  if(cfg.url&&!trxRows.length)loadTrx();
 }
 $("fCair").oninput=updateSum;$("fTglCair").oninput=updateSum;$("fStatus").onchange=updateSum;
 const closeForm=()=>closeM();
 function formData(){const nv=v=>v===""||v==null?"":+v;
- return{tgl:$("fTgl").value,frog:+$("fFrog").value,nama:$("fNama").value.trim(),noPesanan:$("fNo").value.trim(),platform:$("fPlat").value.trim(),status:$("fStatus").value,catatan:$("fCat").value.trim(),cair:nv(dg($("fCair").value)),tglCair:$("fTglCair").value,thumb,
+ return{tgl:$("fTgl").value,frog:+$("fFrog").value,nama:$("fNama").value.trim(),tel:$("fTel").value.trim(),alamat:$("fAlamat").value.trim(),noPesanan:$("fNo").value.trim(),platform:$("fPlat").value.trim(),status:$("fStatus").value,catatan:$("fCat").value.trim(),cair:nv(dg($("fCair").value)),tglCair:$("fTglCair").value,thumb,
  items:fitems.map(i=>({rowId:i.rowId,kartu:i.kartu==="Custom"&&String(i.cname||"").trim()?String(i.cname).trim():i.kartu,finishing:i.finishing,pcs:+i.pcs||1,modal:nv(i.modal),jual:nv(i.jual),desain:String(i.desain||"").trim(),variasi:String(i.variasi||"").trim()}))}}
 const saveDrafts=()=>sv("fp-drafts",drafts);
 const hasContent=f=>!!(f.nama||f.noPesanan||f.platform||f.catatan||f.thumb||f.cair!==""||f.items.some(i=>i.kartu||i.finishing||i.desain||i.variasi));
@@ -771,6 +779,10 @@ $("mSave").onclick=()=>{
  formOpen=false;if(curDraft){drafts=drafts.filter(x=>x.id!==curDraft);saveDrafts();curDraft=""}
  render();closeForm();
  custSet(d.nama);
+ if(isOff({platform:d.platform})){const db=custDB(d.nama),same=ck(db.tel)===ck(d.tel)&&ck(db.alamat)===ck(d.alamat);
+  if(!custFind(d.nama)||!(custFind(d.nama).kontak||"").trim()){if(d.tel||d.alamat)custSet(d.nama,custJoin(d.tel,d.alamat))}
+  const db2=custDB(d.nama);if(ck(db2.tel)===ck(d.tel)&&ck(db2.alamat)===ck(d.alamat))delete ordCustMap[d.noPesanan];else ordCustMap[d.noPesanan]={nama:d.nama,tel:d.tel,alamat:d.alamat};
+  sv("fp-ordcust",ordCustMap)}
  removed.forEach(id=>push({action:"delete",id}));
  ops.forEach(op=>push({action:"upsert",card:op}));
 };
@@ -862,6 +874,11 @@ setInterval(()=>{if(cfg.url&&!document.hidden&&!T&&!editRowId&&!document.querySe
 const ck=s=>String(s??"").trim().toLowerCase().replace(/\s+/g," ");
 const saveCust=()=>sv("fp-cust",custs);
 const custFind=n=>{const k=ck(n);return k?custs.find(c=>ck(c.nama)===k)||null:null};
+const ordCustMap=ld("fp-ordcust",{});
+const custJoin=(tel,al)=>[tel,al].map(x=>String(x||"").trim()).filter(Boolean).join("\n");
+const custDB=n=>{const c=custFind(n);return c?adSplit(c.kontak):{tel:"",alamat:""}};
+function ordCustOf(no,nama){const o=no&&ordCustMap[no];if(o&&ck(o.nama)===ck(nama))return{tel:o.tel||"",alamat:o.alamat||"",ov:true};return{...custDB(nama),ov:false}}
+const ordContact=(no,nama)=>{const x=ordCustOf(no,nama);return custJoin(x.tel,x.alamat)};
 function custPool(){
  const seen=new Set(custs.map(c=>ck(c.nama))),extra=[];
  [...cards,...trxRows].forEach(r=>{const k=ck(r.nama);if(k&&!seen.has(k)){seen.add(k);extra.push({id:"",nama:String(r.nama).trim(),kontak:"",src:1})}});
@@ -883,26 +900,27 @@ function sgBind(inp,box,pick){
  inp.addEventListener("keydown",e=>{if(e.key==="Escape")box.hidden=true});
  box.addEventListener("mousedown",e=>e.preventDefault());
  box.addEventListener("click",e=>{const b=e.target.closest(".sgi");if(!b||!box._l)return;const c=box._l[+b.dataset.i];box.hidden=true;inp.value=c.nama;pick(c);inp.dispatchEvent(new Event("input",{bubbles:true}));box.hidden=true})}
-sgBind($("fNama"),$("sgNama"),c=>{});
+sgBind($("fNama"),$("sgNama"),c=>{const x=adSplit(c.kontak);$("fTel").value=x.tel;$("fAlamat").value=x.alamat;fCustNote(c.kontak?"Dimuat dari database Customer.":"")});
 sgBind($("ivNama"),$("sgInv"),c=>{$("ivKontak").value=c.kontak||"";chg()});
 $("ivNama").addEventListener("change",()=>custSet($("ivNama").value,$("ivKontak").value));
 $("ivKontak").addEventListener("change",()=>custSet($("ivNama").value,$("ivKontak").value));
-function custForm(c){return `<div class="cu" style="background:#f6faf7;border-radius:10px;padding:8px"><label class="n">Nama</label><input id="cfN" value="${esc(c.nama||"")}" autocomplete="off"><label class="n" style="margin-top:6px;display:block">Kontak / alamat</label><textarea id="cfK" rows="3" placeholder="No. WA, alamat, dll">${esc(c.kontak||"")}</textarea><div class="ca" style="margin-top:6px"><button class="b" id="cfS" type="button" style="padding:4px 14px">Simpan</button><button class="x" id="cfX" type="button">Batal</button></div></div>`}
+function custForm(c){return `<div class="cu" style="background:#f6faf7;border-radius:10px;padding:8px"><label class="n">Nama</label><input id="cfN" value="${esc(c.nama||"")}" autocomplete="off"><label class="n" style="margin-top:6px;display:block">No. telepon / WA</label><input id="cfT" value="${esc(adSplit(c.kontak).tel)}" inputmode="tel" autocomplete="off"><label class="n" style="margin-top:6px;display:block">Alamat</label><textarea id="cfK" rows="3" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota">${esc(adSplit(c.kontak).alamat)}</textarea><div class="ca" style="margin-top:6px"><button class="b" id="cfS" type="button" style="padding:4px 14px">Simpan</button><button class="x" id="cfX" type="button">Batal</button></div></div>`}
 function drawCust(){
  const q=ck(custS.q),list=custs.filter(c=>!q||ck(c.nama).includes(q)||ck(c.kontak).includes(q)).sort((a,b)=>a.nama.localeCompare(b.nama,"id"));
  $("tabCust").innerHTML=`<input id="custQ" placeholder="Cari customer..." value="${esc(custS.q)}" autocomplete="off">
  <div style="display:flex;gap:6px;margin:8px 0"><button class="b" id="custNew" type="button" style="flex:1">+ Customer baru</button><button class="b alt" id="custImp" type="button" style="flex:1" title="Tambahkan semua nama dari order ke database">Impor dari order</button></div>
  ${custS.open&&!custS.id?custForm({}):""}
  <div class="n" style="margin-bottom:4px">${custs.length} customer tersimpan. Nama yang ada di order tetap disarankan saat mengetik.</div>
- ${list.map(c=>custS.open&&c.id===custS.id?custForm(c):`<div class="cu"><div class="cn">${esc(c.nama)}</div><div class="ck">${c.kontak?esc(c.kontak):"(belum ada kontak / alamat)"}</div><div class="ca"><button class="x" data-ce="${esc(c.id)}">✎ Edit</button><button class="x" data-cd="${esc(c.id)}">Hapus</button></div></div>`).join("")||'<p class="n">Belum ada customer.</p>'}`}
+ ${list.map(c=>custS.open&&c.id===custS.id?custForm(c):`<div class="cu"><div class="cn">${esc(c.nama)}</div><div class="ck">${c.kontak?esc(c.kontak):"(belum ada kontak / alamat)"}</div><div class="ca"><button class="x" data-ce="${esc(c.id)}">✎ Edit</button><button class="x" data-cl="${esc(c.id)}">🏷 Label</button><button class="x" data-cd="${esc(c.id)}">Hapus</button></div></div>`).join("")||'<p class="n">Belum ada customer.</p>'}`}
 $("tabCust").addEventListener("input",e=>{if(e.target.id!=="custQ")return;const v=e.target.value;custS.q=v;drawCust();const i=$("custQ");i.focus();try{i.setSelectionRange(v.length,v.length)}catch(_){}});
 $("tabCust").addEventListener("click",e=>{
  const b=e.target.closest("button");if(!b)return;
  if(b.id==="custNew"){custS.open=true;custS.id="";drawCust();const i=$("cfN");i&&i.focus();return}
+ if(b.dataset.cl){const c=custs.find(x=>x.id===b.dataset.cl);if(c){const x=adSplit(c.kontak);openAddrFor({nama:c.nama,tel:x.tel,alamat:x.alamat,ref:"",isi:""})}return}
  if(b.dataset.ce){custS.open=true;custS.id=b.dataset.ce;drawCust();return}
  if(b.id==="cfX"){custS.open=false;custS.id="";drawCust();return}
  if(b.id==="cfS"){
-  const n=$("cfN").value.trim(),k=$("cfK").value.trim();if(!n){toast("Isi nama customer");return}
+  const n=$("cfN").value.trim(),k=custJoin($("cfT").value,$("cfK").value);if(!n){toast("Isi nama customer");return}
   const dup=custFind(n);
   if(custS.id){const c=custs.find(x=>x.id===custS.id);if(!c)return;if(dup&&dup.id!==c.id){toast("Nama itu sudah ada di database");return}c.nama=n;c.kontak=k;saveCust();push({action:"upsertCust",cust:c})}
   else{if(dup){toast("Customer sudah ada");return}const c={id:uid(),nama:n,kontak:k};custs.push(c);saveCust();push({action:"upsertCust",cust:c})}
@@ -913,7 +931,19 @@ $("tabCust").addEventListener("click",e=>{
   if(!add.length){toast("Semua nama dari order sudah ada di database");return}
   custs=custs.concat(add);saveCust();push({action:"upsertCusts",custs:add});drawCust();toast(add.length+" nama ditambahkan dari order")}});
 
+/* ---- data customer di form order Offline ---- */
+function loadFCust(){const o=ordCustOf($("fNo").value.trim(),$("fNama").value.trim());$("fTel").value=o.tel;$("fAlamat").value=o.alamat;fCustNote(o.ov?"Data khusus order ini (berbeda dari database).":(custFind($("fNama").value)?"Dimuat dari database Customer.":""))}
+const fCustNote=t=>{$("fCustInfo").textContent=t||""};
+function fillFromDB(){const n=$("fNama").value.trim(),c=custFind(n);if(!c){toast("Customer ini belum ada di database");return false}const x=adSplit(c.kontak);$("fTel").value=x.tel;$("fAlamat").value=x.alamat;fCustNote("Dimuat dari database Customer.");return true}
+$("fCustReset").onclick=()=>{if(fillFromDB())toast("Data customer dikembalikan")};
+$("fNama").addEventListener("change",()=>{if(!$("fTel").value.trim()&&!$("fAlamat").value.trim())fillFromDB()});
+$("fTel").addEventListener("input",()=>fCustNote("Diubah. Simpan order untuk menerapkan."));$("fAlamat").addEventListener("input",()=>fCustNote("Diubah. Simpan order untuk menerapkan."));
+$("fCustSave").onclick=()=>{const n=$("fNama").value.trim();if(!n){toast("Isi nama dulu");return}custSet(n,custJoin($("fTel").value,$("fAlamat").value));fCustNote("Tersimpan di database Customer.");toast("Tersimpan di database Customer")};
+const itemsText=its=>its.filter(i=>i.kartu||i.finishing).map(i=>[i.kartu==="Custom"&&i.cname?i.cname:i.kartu,i.finishing].filter(Boolean).join(" ")+" ("+(+i.pcs||1)+" pcs)").join(", ");
+$("fCustLbl").onclick=()=>openAddrFor({nama:$("fNama").value.trim(),tel:$("fTel").value.trim(),alamat:$("fAlamat").value.trim(),ref:$("fNo").value.trim(),isi:itemsText(fitems)});
+
 /* ---- invoice (khusus order Offline) ---- */
+function custLine(c){const o=ordCustOf(c.noPesanan,c.nama),t=[o.tel,o.alamat.replace(/\s*\n\s*/g,", ")].filter(Boolean).join(" · ");return `<div class="meta" style="color:${t?"#51615a":"#b3541e"}">${t?"📍 "+esc(t.length>90?t.slice(0,90)+"…":t):"📍 Alamat / telepon belum diisi"}</div>`}
 const isOff=c=>String(c&&c.platform||"").trim().toLowerCase()==="offline";
 const BULAN=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
 const tglPanjang=s=>/^\d{4}-\d\d-\d\d$/.test(s)?(+s.slice(8))+" "+BULAN[+s.slice(5,7)-1]+" "+s.slice(0,4):(s||"");
@@ -1001,7 +1031,7 @@ function openInvoice(id){
   if(!isOff(c)){toast("Invoice hanya untuk order Offline");return}
   invNo=String(c.noPesanan||c.id);invRows=orderRows(c).map(r=>({...r}))}
  const o=invMap[invNo]||{},paidDef=invRows.some(r=>stOf(r)==="Selesai"||nn(r.cair)>0);
- $("ivNama").value=o.cust!=null?o.cust:(c.nama||"");$("ivKontak").value=o.contact||(custFind($("ivNama").value)||{}).kontak||"";$("ivPaid").value=o.paid||(paidDef?"1":"0");$("ivNote").value=o.note||"";
+ $("ivNama").value=o.cust!=null?o.cust:(c.nama||"");$("ivKontak").value=o.contact||ordContact(invNo,$("ivNama").value);$("ivPaid").value=o.paid||(paidDef?"1":"0");$("ivNote").value=o.note||"";
  buildLines();drawLines();
  $("ivDm").value=invDisc.m;$("ivDv").value=fmtN(invDisc.v);
  $("shName").value=shop.name;$("shContact").value=shop.contact;$("shBank").value=shop.bank;$("shFoot").value=shop.foot;
@@ -1079,36 +1109,36 @@ $("ivPrint").onclick=invPrint;$("ivPng").onclick=invPNG;
 
 /* ---- cetak alamat (A5 portrait) ---- */
 const ADR_CSS=`
-.adr{box-sizing:border-box;width:148mm;height:209.8mm;background:#fff;color:#1f2a24;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Arial,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;line-height:1.35}
+.adr{box-sizing:border-box;width:148mm;height:209.8mm;background:#fff;color:#000;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Arial,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;line-height:1.35}
 .adr *{box-sizing:border-box}
-.adr .abar{height:14px;background:linear-gradient(90deg,var(--ac),var(--ac2) 62%,var(--ac4));flex:none}
-.adr .ahd{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:26px 38px 0;flex:none}
+.adr .abar{height:14px;background:#000;flex:none}
+.adr .ahd{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:22px 34px 0;flex:none}
 .adr .abr{display:flex;gap:12px;align-items:center;min-width:0}
-.adr .alg{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
-.adr .alimg{max-height:50px;max-width:130px;object-fit:contain;display:block;flex:none}
-.adr .abn{font-size:18px;font-weight:800}
-.adr .atag{background:var(--ac);color:#fff;border-radius:999px;padding:7px 16px;font-size:11px;letter-spacing:2.4px;font-weight:800;text-transform:uppercase;white-space:nowrap}
-.adr .ato{margin:26px 38px 0;border-radius:22px;background:var(--ac3);border-left:9px solid var(--ac);padding:24px 26px 26px;flex:none}
-.adr .alb{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ac);font-weight:800;margin-bottom:10px}
-.adr .anm{font-size:34px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.adr .atel{display:inline-block;margin-top:12px;background:#fff;border-radius:12px;padding:7px 16px;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--ac)}
-.adr .aal{margin-top:16px;font-size:21px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
-.adr .aal.sm{font-size:17px}.adr .aal.xs{font-size:14.5px}
-.adr .amt{display:flex;gap:10px;margin:16px 38px 0;flex:none}
-.adr .amc{flex:1;border:2px solid var(--ac4);border-radius:14px;padding:9px 14px;min-width:0}
-.adr .amc .alb{margin-bottom:3px;color:#8a9a91;font-size:9.5px}
-.adr .amc b{font-size:15px;overflow-wrap:anywhere}
-.adr .ant{margin:12px 38px 0;border:2.5px dashed var(--ac);border-radius:14px;padding:11px 16px;font-weight:800;font-size:16px;color:var(--ac);text-align:center;white-space:pre-wrap;flex:none}
-.adr .acut{margin:auto 38px 0;border-top:2px dashed #cdd9d2;position:relative;height:0;flex:none}
-.adr .acut span{position:absolute;left:12px;top:-11px;background:#fff;padding:0 8px;font-size:15px;color:#9aa8a0;line-height:20px}
-.adr .afr{display:flex;gap:14px;align-items:center;padding:22px 38px 0;flex:none}
-.adr .afr .alg{width:38px;height:38px;border-radius:11px;font-size:19px}
-.adr .afr .alimg{max-height:40px;max-width:100px}
-.adr .afr .alb{margin-bottom:3px;color:#8a9a91}
-.adr .afn{font-size:17px;font-weight:800}
-.adr .afc{font-size:13px;color:#51615a;white-space:pre-line;overflow-wrap:anywhere;margin-top:1px}
-.adr .abt{padding:14px 38px 20px;text-align:center;font-size:12px;color:#6b7a72;flex:none}
-.adr .abt b{color:var(--ac)}`;
+.adr .alg{width:52px;height:52px;border-radius:15px;background:#000;color:#fff;font-weight:800;font-size:27px;display:flex;align-items:center;justify-content:center;flex:none}
+.adr .alimg{max-height:56px;max-width:140px;object-fit:contain;display:block;flex:none}
+.adr .abn{font-size:23px;font-weight:800}
+.adr .atag{background:#000;color:#fff;border-radius:999px;padding:8px 18px;font-size:14px;letter-spacing:2.4px;font-weight:800;text-transform:uppercase;white-space:nowrap}
+.adr .ato{margin:20px 34px 0;border-radius:20px;background:#fff;border:3.5px solid #000;border-left:13px solid var(--ac);padding:20px 24px 22px;flex:none}
+.adr .alb{font-size:14px;letter-spacing:2px;text-transform:uppercase;color:#000;font-weight:800;margin-bottom:8px}
+.adr .anm{font-size:38px;font-weight:800;line-height:1.12;overflow-wrap:anywhere}
+.adr .atel{display:inline-block;margin-top:12px;background:#000;color:#fff;border-radius:12px;padding:6px 18px;font-size:28px;font-weight:800;letter-spacing:.5px}
+.adr .aal{margin-top:14px;font-size:27px;line-height:1.38;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:800;color:#000}
+.adr .aal.sm{font-size:23px}.adr .aal.xs{font-size:20px}.adr .aal.xx{font-size:18.5px;line-height:1.3}
+.adr .amt{display:flex;gap:10px;margin:14px 34px 0;flex:none}
+.adr .amc{flex:1;border:2.5px solid #000;border-radius:14px;padding:8px 14px;min-width:0}
+.adr .amc .alb{margin-bottom:2px;font-size:12px}
+.adr .amc b{font-size:19px;font-weight:800;overflow-wrap:anywhere}
+.adr .ant{margin:12px 34px 0;border:3px dashed #000;border-radius:14px;padding:9px 16px;font-weight:800;font-size:20px;color:#000;text-align:center;white-space:pre-wrap;flex:none}
+.adr .acut{margin:auto 34px 0;border-top:2.5px dashed #333;position:relative;height:0;flex:none}
+.adr .acut span{position:absolute;left:12px;top:-12px;background:#fff;padding:0 8px;font-size:17px;color:#000;line-height:22px}
+.adr .afr{display:flex;gap:14px;align-items:center;padding:18px 34px 0;flex:none}
+.adr .afr .alg{width:44px;height:44px;border-radius:12px;font-size:22px}
+.adr .afr .alimg{max-height:46px;max-width:110px}
+.adr .afr .alb{margin-bottom:2px;font-size:13px}
+.adr .afn{font-size:23px;font-weight:800}
+.adr .afc{font-size:17px;font-weight:700;color:#000;white-space:pre-line;overflow-wrap:anywhere;margin-top:1px}
+.adr .abt{padding:12px 34px 16px;text-align:center;font-size:14px;font-weight:700;color:#000;flex:none}
+.adr .abt b{color:#000}`;
 {const st=document.createElement("style");st.textContent=ADR_CSS+`
 #adWrap{position:relative;overflow:hidden;margin-top:12px;border-radius:12px;border:1px solid var(--ln);background:#e9f0ec}
 #adPaper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px #0003}`;document.head.appendChild(st)}
@@ -1117,13 +1147,13 @@ const adIds={nama:"adNama",tel:"adTel",alamat:"adAlamat",ref:"adRef",eks:"adEks"
 function adSplit(k){const t=String(k||"");const m=t.match(/(?:\+?62|0)[\d\s.\-]{7,16}\d/);if(!m)return{tel:"",alamat:t.trim()};
  return{tel:m[0].replace(/\s+/g," ").trim(),alamat:(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/^[\s,;:\-\/|]+|[\s,;:\-\/|]+$/g,"").replace(/[ \t]*\n[ \t]*/g,"\n").trim()}}
 function adModel(){const g=k=>String(addrS[k]||"").trim();return{nama:g("nama"),tel:g("tel"),alamat:g("alamat"),ref:g("ref"),eks:g("eks"),isi:g("isi"),note:g("note"),fromN:g("fromN")||shop.name||"Frogress Shop",fromT:g("fromT")||shop.contact||""}}
-function adHTML(m){const e=esc,L=m.alamat.length;
+function adHTML(m){const e=esc,L=m.alamat.length,U=L+((m.ref||m.eks||m.isi)?60:0)+(m.note?40:0)+(m.fromT?m.fromT.split("\n").length*15:0);
  const mark=(cls)=>!tpl.showLogo?"":(tpl.logo?`<img class="alimg" src="${tpl.logo}" alt=""/>`:`<div class="alg">${e((m.fromN||"F").trim().charAt(0).toUpperCase())}</div>`);
  const metas=[["No. pesanan",m.ref],["Ekspedisi",m.eks],["Isi paket",m.isi]].filter(x=>x[1]);
  const d=new Date(),tg=tglPanjang(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));
  return `<div class="abar"></div>
 <div class="ahd"><div class="abr">${mark()}<div class="abn">${e(m.fromN)}</div></div><div class="atag">Pengiriman</div></div>
-<div class="ato"><div class="alb">Kepada · Penerima</div><div class="anm">${e(m.nama||"Nama penerima")}</div>${m.tel?`<div class="atel">${e(m.tel)}</div>`:""}<div class="aal${L>230?" xs":L>130?" sm":""}">${e(m.alamat||"Alamat lengkap penerima")}</div></div>
+<div class="ato"><div class="alb">Kepada · Penerima</div><div class="anm">${e(m.nama||"Nama penerima")}</div>${m.tel?`<div class="atel">${e(m.tel)}</div>`:""}<div class="aal${U>290?" xx":U>215?" xs":U>130?" sm":""}">${e(m.alamat||"Alamat lengkap penerima")}</div></div>
 ${metas.length?`<div class="amt">${metas.map(x=>`<div class="amc"><div class="alb">${e(x[0])}</div><b>${e(x[1])}</b></div>`).join("")}</div>`:""}
 ${m.note?`<div class="ant">${e(m.note)}</div>`:""}
 <div class="acut"><span>✂</span></div>
@@ -1137,8 +1167,12 @@ function openAddr(){Object.keys(adIds).forEach(k=>{$(adIds[k]).value=addrS[k]||"
 Object.keys(adIds).forEach(k=>{$(adIds[k]).addEventListener("input",()=>{adRead();drawAddr()})});
 sgBind($("adNama"),$("sgAddr"),c=>{const s=adSplit(c.kontak);$("adTel").value=s.tel;$("adAlamat").value=s.alamat;adRead()});
 $("bAddr").onclick=openAddr;
-$("adClose").onclick=()=>closeM();
-$("mAddr").addEventListener("click",e=>{if(e.target.id==="mAddr")closeM()});
+const adShut=()=>{if($("mForm").classList.contains("open"))$("mAddr").classList.remove("open");else closeM()};
+$("adClose").onclick=adShut;
+$("mAddr").addEventListener("click",e=>{if(e.target.id==="mAddr")adShut()});
+function openAddrFor(o){Object.assign(addrS,{nama:o.nama||"",tel:o.tel||"",alamat:o.alamat||"",ref:o.ref||"",isi:o.isi||""});sv("fp-addr",addrS);openAddr()}
+$("adReset").onclick=()=>{const n=$("adNama").value.trim(),c=custFind(n);if(!c){toast("Customer ini belum ada di database");return}const o=ordCustOf($("adRef").value.trim(),n);const x=o.ov?o:adSplit(c.kontak);$("adTel").value=x.tel;$("adAlamat").value=x.alamat;adRead();drawAddr();toast("Data customer dikembalikan")};
+$("adNama").addEventListener("change",()=>{if(!$("adTel").value.trim()&&!$("adAlamat").value.trim()){const c=custFind($("adNama").value);if(c){const x=adSplit(c.kontak);$("adTel").value=x.tel;$("adAlamat").value=x.alamat;adRead();drawAddr()}}});
 $("adClear").onclick=()=>{["nama","tel","alamat","ref","eks","isi","note"].forEach(k=>{$(adIds[k]).value=""});adRead();drawAddr();$("adNama").focus()};
 $("adSave").onclick=()=>{const m=adModel();if(!m.nama){toast("Isi nama penerima dulu");return}const k=[m.tel,m.alamat].filter(Boolean).join("\n");custSet(m.nama,k);toast("Tersimpan di data Customer")};
 window.addEventListener("resize",()=>{if($("mAddr").classList.contains("open"))fitAddr()});
@@ -1164,7 +1198,7 @@ function previewModel(){
  const ex=(o.ex||[]).map(x=>({t:x.t||"",d:x.d||"",q:x.q??1,u:x.u??0,p:x.p??"",ship:!!x.ship}));
  const tgl=$("fTgl").value||"",cust=o.cust!=null?o.cust:$("fNama").value.trim(),compact=(no||"BARU").replace(/[^A-Za-z0-9]/g,""),short=(compact.length>8?compact.slice(-8):compact).toUpperCase();
  const paidDef=$("fStatus").value==="Selesai"||nn(dg($("fCair").value))>0;
- return invBuild({ref:no||"-",number:"INV-"+tgl.replace(/-/g,"")+"-"+short,tgl,cust,contact:o.contact||(custFind(cust)||{}).kontak||"",paid:o.paid!=null&&o.paid!==""?o.paid==="1":paidDef,note:o.note||"",lines:base.concat(ex),disc:o.disc||{m:"rp",v:""}})}
+ return invBuild({ref:no||"-",number:"INV-"+tgl.replace(/-/g,"")+"-"+short,tgl,cust,contact:o.contact||ordContact(no,cust),paid:o.paid!=null&&o.paid!==""?o.paid==="1":paidDef,note:o.note||"",lines:base.concat(ex),disc:o.disc||{m:"rp",v:""}})}
 function fitEl(w,p){const W=w.clientWidth||794,k=Math.min(1,W/794);p.style.transform=`scale(${k})`;w.style.height=Math.ceil(p.offsetHeight*k)+"px"}
 function drawFormPreview(){
  const off=isOff({platform:$("fPlat").value}),pv=$("fpv");
