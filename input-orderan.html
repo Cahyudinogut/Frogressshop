@@ -1246,7 +1246,7 @@ $("adQrPrev").addEventListener("click",e=>{if(e.target.id==="adQrDel"){addrS.qr=
 $("adPrint").onclick=adPrint;$("adPng").onclick=adPNG;
 
 /* ---- harga otomatis dari Google Sheet + terapkan ke deck ---- */
-const PRICE_SHEET="19a-9QBRtImF-N1R3npvTpz5dh3f2_h8PvJQ6TnaaGrw";
+const PRICE_SHEET="19a-9QBRtImF-N1R3npvTpz5dh3f2_h8PvJQ6TnaaGrw",PRICE_TAB="Harga Produk Baru";
 function csvParse(t){const rows=[];let r=[],f="",q=false;for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=c}else if(c==='"')q=true;else if(c===","){r.push(f);f=""}else if(c==="\n"||c==="\r"){if(c==="\r"&&t[i+1]==="\n")i++;r.push(f);f="";rows.push(r);r=[]}else f+=c}
  if(f!==""||r.length){r.push(f);rows.push(r)}return rows}
 const numCell=v=>{const d=String(v??"").replace(/[^\d]/g,"");return d===""?null:+d};
@@ -1261,26 +1261,26 @@ let priceWarned=false,priceBusy=false;
 async function pullSheetPrices(manual){
  if(priceBusy||!pricesRaw.length)return;priceBusy=true;
  try{
-  const r=await fetch(`https://docs.google.com/spreadsheets/d/${PRICE_SHEET}/gviz/tq?tqx=out:csv&_=${Date.now()}`,{cache:"no-store"});
+  const r=await fetch(`https://docs.google.com/spreadsheets/d/${PRICE_SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PRICE_TAB)}&_=${Date.now()}`,{cache:"no-store"});
   if(!r.ok)throw new Error("http "+r.status);
   const rows=csvParse(await r.text());
   let hi=-1,hc=-1,jc=-1;
-  for(let i=0;i<Math.min(rows.length,15);i++){const a=rows[i].findIndex(x=>/hpp|modal/i.test(x)),b=rows[i].findIndex(x=>/harga\s*produk\s*baru|harga\s*jual/i.test(x));if(a>=0&&b>=0){hi=i;hc=a;jc=b;break}}
+  for(let i=0;i<Math.min(rows.length,40);i++){const a=rows[i].findIndex(x=>/^\s*hpp\s*\/?\s*modal\s*$/i.test(x)),b=rows[i].findIndex(x=>/harga\s*produk\s*baru/i.test(x));if(a>=0&&b>=0){hi=i;hc=a;jc=b;break}}
   if(hi<0)throw new Error("kolom tidak ditemukan");
   const data=rows.slice(hi+1),N=s=>kk(String(s||"").replace(/\s+/g," ")),ch=[];
   pricesRaw.forEach(p=>{
    const v=N(p.variasi),k=N(p.kategori);
-   let m=data.filter(r=>r.some(c=>N(c)===v));
-   if(m.length>1){const m2=m.filter(r=>r.some(c=>N(c)===k||(N(c).includes(k)&&k)));if(m2.length)m=m2}
-   if(!m.length)m=data.filter(r=>r.some(c=>{const x=N(c);return x.includes(v)&&(!k||x.includes(k))}));
+   const kr=N(ren(p.kategori)),sameK=c=>{const x=N(c);return x===k||x===kr||N(ren(c))===kr};
+   let m=data.filter(r=>r.some(c=>N(c)===v)&&r.some(sameK));
+   if(!m.length){const one=data.filter(r=>r.some(c=>N(c)===v));if(one.length===1)m=one}
    if(!m.length)return;const row=m[0],h=numCell(row[hc]),j=numCell(row[jc]);
    if(h!==null&&h!==p.hpp){p.hpp=h;ch.push(p)}if(j!==null&&j!==p.jual){p.jual=j;ch.push(p)}});
   if(ch.length||manual){prices=expand(pricesRaw);sv("fp-prices",pricesRaw);
    if(applyPrices(cards)){sv("fp-cards:"+month,cards)}
    render();if(!$("tabHarga").hidden)drawPrices();if(!$("tabCalc").hidden)drawCalc();
-   if(manual)toast(ch.length?"Harga diperbarui dari Google Sheet":"Harga sudah sama dengan Google Sheet")}
+   if(manual)toast(ch.length?"Harga diperbarui dari Google Sheet ("+ch.length+" perubahan)":"Harga sudah sama dengan Google Sheet ("+pricesRaw.length+" produk dicek)")}
   priceWarned=false;
- }catch(e){if(manual||!priceWarned){priceWarned=true;toast("Harga dari Google Sheet belum bisa dibaca. Pastikan sheet dibagikan ke 'siapa saja yang memiliki link' (Viewer).")}}
+ }catch(e){console.warn("harga sheet:",e);if(manual||!priceWarned){priceWarned=true;toast("Harga dari Google Sheet belum bisa dibaca ("+(e&&e.message||e)+"). Pastikan sheet dibagikan ke 'siapa saja yang memiliki link' (Viewer).")}}
  finally{priceBusy=false}}
 setTimeout(()=>pullSheetPrices(false),1500);
 setInterval(()=>{if(!document.hidden)pullSheetPrices(false)},60000);
