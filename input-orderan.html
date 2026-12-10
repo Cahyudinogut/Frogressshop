@@ -280,6 +280,13 @@ body.noside #fbar{padding-right:40px}
  <b>Pengaturan koneksi Sheet</b>
  <label>URL Web App (Apps Script)</label><input id="cUrl" placeholder="https://script.google.com/macros/s/.../exec">
  <label>Password</label><input id="cKey" type="password" placeholder="Password" autocomplete="current-password">
+ <details id="psBox" style="margin-top:12px"><summary><b>Sinkron harga dari Google Sheet</b></summary>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:8px"><input type="checkbox" id="psOn" style="width:auto"> Aktif (cek otomatis tiap 15 detik)</label>
+  <label>Link / ID Google Sheet</label><input id="psId" autocomplete="off">
+  <div class="g2"><div><label>Nama tab</label><input id="psTab" autocomplete="off"></div><div><label>Baris data (dari – sampai)</label><div style="display:flex;gap:6px"><input id="psR1" type="number" min="1"><input id="psR2" type="number" min="1"></div></div></div>
+  <div class="g4"><div><label>Kolom Finishing</label><input id="psCF" maxlength="3" autocomplete="off"></div><div><label>Kolom Produk</label><input id="psCP" maxlength="3" autocomplete="off"></div><div><label>Kolom HPP</label><input id="psCH" maxlength="3" autocomplete="off"></div><div><label>Kolom Jual</label><input id="psCJ" maxlength="3" autocomplete="off"></div></div>
+  <div style="display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap"><button class="b alt" id="psNow" type="button">Sinkron sekarang</button><span class="n" id="psStat"></span></div>
+ </details>
  <button class="b alt" id="cInvTpl" type="button" style="margin-top:12px;width:100%">Template invoice (logo, warna)…</button>
  <div class="foot"><span></span><span><button class="b alt" id="cCancel">Batal</button> <button class="b" id="cSave">Simpan &amp; sambungkan</button></span></div>
 </div></div>
@@ -388,7 +395,7 @@ async function sync(full){
    const sh=await apiGet("sheets");months=sh.sheets;sv("fp-months",months);
    if(!month||!months.includes(month)){month=sh.current;sv("fp-month",month)}
    const[l,p]=await Promise.all([apiGet("list&sheet="+encodeURIComponent(month)),apiGet("prices")]);
-   cards=applyTc(l.cards,month);pricesRaw=p.prices;prices=expand(pricesRaw);applyPrices(cards);sv("fp-cards:"+month,cards);sv("fp-prices",pricesRaw);drawMonths();render();pendingFocus="";if(!$("tabTrx").hidden)loadTrx();
+   cards=applyTc(l.cards,month);if(!(psCfg.on&&psCfg.ok)){pricesRaw=p.prices;prices=expand(pricesRaw);sv("fp-prices",pricesRaw)}applyPrices(cards);sv("fp-cards:"+month,cards);drawMonths();render();pendingFocus="";if(!$("tabTrx").hidden)loadTrx();
    try{const j=await apiGet("cust");if(Array.isArray(j.cust)){custs=j.cust;saveCust();if(!$("tabCust").hidden)drawCust()}}catch(e){}
   }
   setSync("ok");
@@ -1257,34 +1264,58 @@ function applyPrices(list){let ch=false,mch=false;(list||cards).forEach(c=>{
  if(!man.m&&p.hpp>0&&+c.modal!==p.hpp){c.modal=p.hpp;ch=true}
  if(!man.j&&p.jual>0){const g=p.jual*n,a=g-Math.round(g*pcl(d)/100);if(+c.jual!==a){c.jual=a;ch=true}}});
  return ch}
+const psDef={on:true,id:PRICE_SHEET,tab:"Harga Produk Baru",r1:8,r2:45,cF:"A",cP:"B",cH:"D",cJ:"F",ok:false};
+const psCfg=Object.assign({},psDef,ld("fp-pscfg",{}));
+const psSave=()=>sv("fp-pscfg",psCfg);
+const colIdx=l=>String(l||"A").toUpperCase().replace(/[^A-Z]/g,"").split("").reduce((a,c)=>a*26+c.charCodeAt(0)-64,0)-1;
+const colLet=i=>{let s="";i++;while(i>0){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+const sheetIdOf=v=>{const m=/\/d\/([\w-]+)/.exec(v||"");return m?m[1]:String(v||"").trim()};
+function psSet(t,bad){const e=$("psStat");if(e){e.textContent=t;e.style.color=bad?"#b33":"#2c7a4b"}}
+function gvizJSONP(url){return new Promise((res,rej)=>{const cb="fpGv"+Date.now()+Math.floor(Math.random()*1e4),sc=document.createElement("script");
+ const clean=()=>{clearTimeout(t);delete window[cb];sc.remove()},t=setTimeout(()=>{clean();rej(new Error("waktu habis, sheet mungkin tidak publik"))},12000);
+ window[cb]=r=>{clean();res(r)};sc.onerror=()=>{clean();rej(new Error("tidak bisa memuat sheet"))};
+ sc.src=url+"&tqx="+encodeURIComponent("out:json;responseHandler:"+cb);document.head.appendChild(sc)})}
+async function readSheetPrices(){
+ const ix=[colIdx(psCfg.cF),colIdx(psCfg.cP),colIdx(psCfg.cH),colIdx(psCfg.cJ)],lo=Math.min(...ix),hi=Math.max(...ix);
+ const r1=Math.max(1,+psCfg.r1||1),r2=Math.max(r1,+psCfg.r2||r1);
+ const base=`https://docs.google.com/spreadsheets/d/${sheetIdOf(psCfg.id)}/gviz/tq?sheet=${encodeURIComponent(psCfg.tab)}&range=${colLet(lo)}${r1}:${colLet(hi)}${r2}&headers=0&_=${Date.now()}`;
+ let rows,err;
+ try{const r=await gvizJSONP(base);if(r.status!=="ok")throw new Error((r.errors&&r.errors[0]&&(r.errors[0].detailed_message||r.errors[0].message))||"sheet menolak permintaan");
+  rows=(r.table.rows||[]).map(x=>(x.c||[]).map(c=>c&&c.v!==undefined?c.v:null))}
+ catch(e1){err=e1;try{const t=await(await fetch(base+"&tqx=out:csv",{cache:"no-store"})).text();if(/^\s*</.test(t))throw e1;rows=csvParse(t)}catch(e2){throw err}}
+ const num=v=>typeof v==="number"?Math.round(v):(v==null||v===""?null:numCell(v));
+ const out=[];let kat="";
+ rows.forEach(r=>{const k=String(r[ix[0]-lo]??"").trim(),pr=String(r[ix[1]-lo]??"").trim();if(k)kat=k;if(!pr||!kat)return;
+  out.push({kategori:kat,variasi:pr,hpp:num(r[ix[2]-lo])||0,jual:num(r[ix[3]-lo])||0})});
+ if(!out.length)throw new Error("tidak ada produk pada baris "+r1+"–"+r2+" (cek nama tab / kolom)");
+ return out}
 let priceWarned=false,priceBusy=false;
 async function pullSheetPrices(manual){
- if(priceBusy||!pricesRaw.length)return;priceBusy=true;
+ if(!psCfg.on){if(manual)toast("Sinkron harga dimatikan di Pengaturan");return}
+ if(priceBusy)return;priceBusy=true;
  try{
-  const r=await fetch(`https://docs.google.com/spreadsheets/d/${PRICE_SHEET}/gviz/tq?tqx=out:csv&sheet=${encodeURIComponent(PRICE_TAB)}&_=${Date.now()}`,{cache:"no-store"});
-  if(!r.ok)throw new Error("http "+r.status);
-  const rows=csvParse(await r.text());
-  let hi=-1,hc=-1,jc=-1;
-  for(let i=0;i<Math.min(rows.length,40);i++){const a=rows[i].findIndex(x=>/^\s*hpp\s*\/?\s*modal\s*$/i.test(x)),b=rows[i].findIndex(x=>/harga\s*produk\s*baru/i.test(x));if(a>=0&&b>=0){hi=i;hc=a;jc=b;break}}
-  if(hi<0)throw new Error("kolom tidak ditemukan");
-  const data=rows.slice(hi+1),N=s=>kk(String(s||"").replace(/\s+/g," ")),ch=[];
-  pricesRaw.forEach(p=>{
-   const v=N(p.variasi),k=N(p.kategori);
-   const kr=N(ren(p.kategori)),sameK=c=>{const x=N(c);return x===k||x===kr||N(ren(c))===kr};
-   let m=data.filter(r=>r.some(c=>N(c)===v)&&r.some(sameK));
-   if(!m.length){const one=data.filter(r=>r.some(c=>N(c)===v));if(one.length===1)m=one}
-   if(!m.length)return;const row=m[0],h=numCell(row[hc]),j=numCell(row[jc]);
-   if(h!==null&&h!==p.hpp){p.hpp=h;ch.push(p)}if(j!==null&&j!==p.jual){p.jual=j;ch.push(p)}});
-  if(ch.length||manual){prices=expand(pricesRaw);sv("fp-prices",pricesRaw);
-   if(applyPrices(cards)){sv("fp-cards:"+month,cards)}
+  const list=await readSheetPrices(),changed=JSON.stringify(list)!==JSON.stringify(pricesRaw);
+  psCfg.ok=true;psSave();
+  if(changed){pricesRaw=list;prices=expand(pricesRaw);sv("fp-prices",pricesRaw);
+   if(applyPrices(cards))sv("fp-cards:"+month,cards);
    render();if(!$("tabHarga").hidden)drawPrices();if(!$("tabCalc").hidden)drawCalc();
-   if(manual)toast(ch.length?"Harga diperbarui dari Google Sheet ("+ch.length+" perubahan)":"Harga sudah sama dengan Google Sheet ("+pricesRaw.length+" produk dicek)")}
+   if($("mForm").classList.contains("open")&&typeof updateSum==="function")try{drawItems()}catch(_){}}
+  psSet("Tersambung · "+list.length+" produk · dicek "+new Date().toLocaleTimeString("id-ID"));
+  if(manual)toast(changed?"Harga diperbarui dari Google Sheet ("+list.length+" produk)":"Harga sudah sama dengan Google Sheet ("+list.length+" produk)");
   priceWarned=false;
- }catch(e){console.warn("harga sheet:",e);if(manual||!priceWarned){priceWarned=true;toast("Harga dari Google Sheet belum bisa dibaca ("+(e&&e.message||e)+"). Pastikan sheet dibagikan ke 'siapa saja yang memiliki link' (Viewer).")}}
+ }catch(e){console.warn("harga sheet:",e);const m=e&&e.message||String(e);psSet("Gagal: "+m,true);
+  if(manual||!priceWarned){priceWarned=true;toast("Harga dari Google Sheet gagal dibaca: "+m+". Pastikan sheet dibagikan ke 'siapa saja yang memiliki link' (Viewer).")}}
  finally{priceBusy=false}}
-setTimeout(()=>pullSheetPrices(false),1500);
-setInterval(()=>{if(!document.hidden)pullSheetPrices(false)},60000);
+function psFill(){$("psOn").checked=!!psCfg.on;$("psId").value=psCfg.id;$("psTab").value=psCfg.tab;$("psR1").value=psCfg.r1;$("psR2").value=psCfg.r2;$("psCF").value=psCfg.cF;$("psCP").value=psCfg.cP;$("psCH").value=psCfg.cH;$("psCJ").value=psCfg.cJ}
+let psT=0;
+function psRead(){psCfg.on=$("psOn").checked;psCfg.id=sheetIdOf($("psId").value)||PRICE_SHEET;psCfg.tab=$("psTab").value.trim()||psDef.tab;psCfg.r1=+$("psR1").value||8;psCfg.r2=+$("psR2").value||45;psCfg.cF=$("psCF").value.trim()||"A";psCfg.cP=$("psCP").value.trim()||"B";psCfg.cH=$("psCH").value.trim()||"D";psCfg.cJ=$("psCJ").value.trim()||"F";psSave();clearTimeout(psT);psT=setTimeout(()=>pullSheetPrices(true),1000)}
+["psOn","psId","psTab","psR1","psR2","psCF","psCP","psCH","psCJ"].forEach(id=>$(id).addEventListener(id==="psOn"?"change":"input",psRead));
+$("psNow").onclick=()=>pullSheetPrices(true);
+$("bCfg").addEventListener("click",psFill);psFill();
+setTimeout(()=>pullSheetPrices(false),800);
+setInterval(()=>{if(!document.hidden)pullSheetPrices(false)},15000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)pullSheetPrices(false)});
+window.addEventListener("focus",()=>pullSheetPrices(false));
 $("bReload").addEventListener("click",()=>setTimeout(()=>pullSheetPrices(true),1200));
 /* ---- font Poppins untuk cetak & PNG ---- */
 const POPPINS_URL="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap";
