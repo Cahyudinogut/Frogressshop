@@ -197,7 +197,6 @@ body.noside #fbar{padding-right:40px}
   
   
   
-  <button class="b alt" id="bAddr" title="Cetak alamat pengiriman (A5)">🏷 Cetak Alamat</button>
   <button class="b alt" id="bReload" title="Muat ulang dari sheet">⟳</button>
   <button class="b alt" id="bCfg" title="Pengaturan">⚙</button>
  </div>
@@ -207,7 +206,7 @@ body.noside #fbar{padding-right:40px}
  <button class="sidebtn" id="sideShow" aria-label="Tampilkan rekap" title="Tampilkan rekap">‹</button>
  <div class="main"><div id="fbar"></div><div class="board" id="board"></div></div>
  <aside class="side" id="side">
-  <div class="tabs"><button class="tab on" data-t="rekap">Rekap</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button><button class="tab" data-t="calc">Kalkulator</button><button class="tab" data-t="cust">Customer</button><button class="sidebtn" id="sideHide" aria-label="Sembunyikan rekap" title="Sembunyikan rekap">›</button></div>
+  <div class="tabs"><button class="tab on" data-t="rekap">Rekap &amp; Filter</button><button class="tab" data-t="harga">Harga</button><button class="tab" data-t="trx">Transaksi</button><button class="tab" data-t="calc">Kalkulator</button><button class="tab" data-t="cust">Customer</button><button class="sidebtn" id="sideHide" aria-label="Sembunyikan rekap" title="Sembunyikan rekap">›</button></div>
   <div class="sb" id="tabRekap"></div>
   <div class="sb" id="tabHarga" hidden><input id="pSearch" placeholder="Cari produk..." style="margin-bottom:6px"><div id="pList"></div></div>
   <div class="sb" id="tabTrx" hidden></div>
@@ -247,19 +246,6 @@ body.noside #fbar{padding-right:40px}
  </details>
  <div id="invWrap"><div id="invPaper" class="inv"></div></div>
  <div class="foot"><span class="n">Isian invoice dan template tersimpan di browser ini</span><span><button class="b alt" id="ivPng">Simpan gambar</button> <button class="b" id="ivPrint">Cetak / PDF</button></span></div>
-</div></div>
-
-<div class="modal" id="mAddr"><div class="box" style="max-width:640px">
- <div class="fh"><b>Cetak Alamat Pengiriman (A5)</b><button class="x" id="adClose" aria-label="Tutup">✕</button></div>
- <div class="ivsec">Penerima</div>
- <div class="g2"><div><label>Nama penerima <span class="n">(ketik untuk memilih dari Customer)</span></label><div class="sgw"><input id="adNama" autocomplete="off"><div class="sg" id="sgAddr" hidden></div></div></div><div><label>No. telepon / WA</label><input id="adTel" inputmode="tel" autocomplete="off"></div></div>
- <label>Alamat lengkap</label><textarea id="adAlamat" rows="3" placeholder="Jalan, RT/RW, kelurahan, kecamatan, kota, kode pos" style="resize:vertical"></textarea>
- <div class="g3"><div><label>No. pesanan <span class="n">(opsional)</span></label><input id="adRef" autocomplete="off"></div><div><label>Ekspedisi <span class="n">(opsional)</span></label><input id="adEks" autocomplete="off" placeholder="JNE / J&amp;T / Gojek"></div><div><label>Isi paket <span class="n">(opsional)</span></label><input id="adIsi" autocomplete="off" placeholder="Kartu E-money 3 pcs"></div></div>
- <label>Catatan kurir <span class="n">(opsional, mis. FRAGILE / JANGAN DILIPAT)</span></label><input id="adNote" autocomplete="off">
- <div class="ivsec">Pengirim <span class="n" style="font-weight:600">(kosong = pakai Data toko di invoice)</span></div>
- <div class="g2"><div><label>Nama pengirim</label><input id="adFromN" autocomplete="off"></div><div><label>Kontak pengirim</label><input id="adFromT" autocomplete="off"></div></div>
- <div id="adWrap"><div id="adPaper" class="adr"></div></div>
- <div class="foot"><span><button class="b alt" id="adSave" type="button">Simpan ke Customer</button> <button class="x" id="adClear" type="button">Kosongkan</button></span><span><button class="b alt" id="adPng" type="button">Simpan gambar</button> <button class="b" id="adPrint" type="button">Cetak A5</button></span></div>
 </div></div>
 
 <div class="modal" id="mCfg"><div class="box">
@@ -960,8 +946,7 @@ const INV_CSS=`
 .inv .vbot{position:absolute;left:56px;right:56px;bottom:30px;text-align:center;font-size:12.5px;color:#6b7a72;border-top:1px solid #e6eee9;padding-top:16px}
 .inv .vbot b{color:var(--ac)}
 .inv .vgr{font-size:11px;color:#9aa8a0;text-decoration:line-through;font-weight:600;margin-top:2px}
-.inv th.pd,.inv td.pd{width:62px;white-space:nowrap}
-.inv th.ps,.inv td.ps{width:104px}.inv th.ps{white-space:normal;line-height:1.25;letter-spacing:.8px}.inv td.ps{white-space:nowrap;color:#51615a}.inv td.ps.on{color:var(--ac);font-weight:800}
+.inv th.pd,.inv td.pd{width:72px;white-space:nowrap}
 `;
 {const st=document.createElement("style");st.textContent=INV_CSS+`
 #invWrap{position:relative;overflow:hidden;margin-top:12px;border-radius:12px;border:1px solid var(--ln);background:#e9f0ec}
@@ -978,11 +963,7 @@ const INV_CSS=`
 .crow.big{font-size:15px;font-weight:800;border-top:1px solid var(--ln);margin-top:4px;padding-top:8px}
 .crow.neg b{color:#c0392b}
 .cres{background:#eef6f1;border-radius:12px;padding:10px 12px;margin-top:10px}
-.tabs .tab{white-space:nowrap;padding:10px 2px;font-size:12.5px}
-#side .tabs{flex:none;overflow:hidden;align-items:stretch}#side .tabs .tab{flex:1 1 auto;padding:10px 6px;font-size:12.5px}#side .tabs .sidebtn{align-self:center;margin:0 4px;flex:none}
-#side .sb{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain}
-@media(min-width:901px){#side{max-height:calc(100vh - var(--hh,90px) - 24px);max-height:calc(100dvh - var(--hh,90px) - 24px)}}`;document.head.appendChild(st)}
-{const hh=()=>document.documentElement.style.setProperty("--hh",(document.querySelector("header")?.offsetHeight||90)+"px");hh();window.addEventListener("resize",hh);window.addEventListener("load",hh)}
+.tabs .tab{white-space:nowrap;padding:10px 2px;font-size:12.5px}`;document.head.appendChild(st)}
 let invMap=ld("fp-inv",{}),shop=Object.assign({name:"Frogress Shop",contact:"",bank:"",foot:"Terima kasih sudah berbelanja!"},ld("fp-shop",{})),
  tpl=Object.assign({logo:"",color:"#3f9c68",title:"INVOICE",showLogo:true,showStamp:true,showDesc:true,terms:"",designFee:""},ld("fp-tpl",{})),
  invNo="",invRows=[],invLines=[],invHid={},invDisc={m:"rp",v:""};
@@ -1022,13 +1003,13 @@ function invModel(){
  const r0=invRows[0]||{},tgl=r0.tgl||"",compact=String(invNo).replace(/[^A-Za-z0-9]/g,""),short=(compact.length>8?compact.slice(-8):compact).toUpperCase();
  return invBuild({ref:invNo==="CONTOH"?"-":invNo,number:"INV-"+tgl.replace(/-/g,"")+"-"+short,tgl,cust:$("ivNama").value.trim(),contact:$("ivKontak").value.trim(),paid:$("ivPaid").value==="1",note:$("ivNote").value.trim(),lines:invLines,disc:invDisc})}
 function invHTML(m){const e=esc,sh=m.shop,P=m.hasP;
- const rows=m.items.map((i,n)=>`<tr><td class="vc">${n+1}</td><td><div class="vit">${e(i.t||"-")}</div>${tpl.showDesc&&i.d?`<div class="vds">${e(i.d.length>140?i.d.slice(0,140)+"…":i.d)}</div>`:""}</td><td class="r">${e(i.q)}</td><td class="r">${rp(i.u)}</td>${P?`<td class="r pd">${i.p>0?e(i.p)+"%":"-"}</td><td class="r ps${i.p>0?" on":""}">${rp(i.q>0&&i.p>0?Math.round(i.s/i.q):i.u)}</td>`:""}<td class="r"><b>${rp(i.s)}</b>${i.p>0?`<div class="vgr">${rp(i.gross)}</div>`:""}</td></tr>`).join("");
+ const rows=m.items.map((i,n)=>`<tr><td class="vc">${n+1}</td><td><div class="vit">${e(i.t||"-")}</div>${tpl.showDesc&&i.d?`<div class="vds">${e(i.d.length>140?i.d.slice(0,140)+"…":i.d)}</div>`:""}</td><td class="r">${e(i.q)}</td><td class="r">${rp(i.u)}</td>${P?`<td class="r pd">${i.p>0?e(i.p)+"%":"-"}</td>`:""}<td class="r"><b>${rp(i.s)}</b>${i.p>0?`<div class="vgr">${rp(i.gross)}</div>`:""}</td></tr>`).join("");
  const mark=!tpl.showLogo?"":(tpl.logo?`<img class="vlimg" src="${tpl.logo}" alt=""/>`:`<div class="vlogo">${e((sh.name||"F").trim().charAt(0).toUpperCase())}</div>`);
  return `<div class="vbar"></div>
 <div class="vhd"><div class="vbrand">${mark}<div><div class="vbn">${e(sh.name||"")}</div>${sh.contact?`<div class="vbs">${e(sh.contact)}</div>`:""}</div></div><div class="vti"><h1>${e(tpl.title||"INVOICE")}</h1><div class="vno">${e(m.number)}</div></div></div>
 <div class="vmeta"><div class="vmc"><div class="vlb">Ditagihkan kepada</div><div class="vnm">${e(m.cust||"-")}</div>${m.contact?`<div class="vsm">${e(m.contact)}</div>`:""}</div>
 <div class="vmc"><div class="vlb">Detail</div><div class="vkv"><span>Tanggal</span><b>${e(tglPanjang(m.tgl))}</b></div><div class="vkv"><span>No. pesanan</span><b>${e(m.ref)}</b></div><div class="vkv"><span>Pembayaran</span><b>${m.paid?"Lunas":"Belum lunas"}</b></div></div></div>
-<table><thead><tr><th>#</th><th>Deskripsi</th><th class="r">Qty</th><th class="r">Harga</th>${P?'<th class="r pd">Diskon</th><th class="r ps">Satuan setelah diskon</th>':""}<th class="r">Jumlah</th></tr></thead><tbody>${rows}</tbody></table>
+<table><thead><tr><th>#</th><th>Deskripsi</th><th class="r">Qty</th><th class="r">Harga</th>${P?'<th class="r pd">Diskon</th>':""}<th class="r">Jumlah</th></tr></thead><tbody>${rows}</tbody></table>
 <div class="vtt">${tpl.showStamp?`<div class="vst ${m.paid?"ok":"no"}">${m.paid?"LUNAS":"BELUM LUNAS"}</div>`:""}<div class="vtb"><div class="vtr"><span>Subtotal</span><span>${rp(m.sub)}</span></div>${m.idisc>0?`<div class="vtr dc"><span>Diskon item</span><span>-${rp(m.idisc)}</span></div>`:""}${m.disc>0?`<div class="vtr dc"><span>Diskon${e(m.discLabel)}${m.shipAmt>0?" · tidak termasuk ongkir":""}</span><span>-${rp(m.disc)}</span></div>`:""}<div class="vgt"><span>Total</span><b>${rp(m.total)}</b></div></div></div>
 ${sh.bank||m.note?`<div class="vft">${sh.bank?`<div class="vfb"><div class="vlb">Pembayaran ke</div><div class="vsm">${e(sh.bank)}</div></div>`:""}${m.note?`<div class="vfb"><div class="vlb">Catatan</div><div class="vsm">${e(m.note)}</div></div>`:""}</div>`:""}
 ${tpl.terms?`<div class="vft"><div class="vfb"><div class="vlb">Syarat &amp; ketentuan</div><div class="vsm">${e(tpl.terms)}</div></div></div>`:""}
@@ -1076,83 +1057,6 @@ function invPNG(){const m=invModel(),w=794,h=Math.max($("invPaper").offsetHeight
   try{cv.toBlob(b=>{if(!b){fail();return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=invFile(m)+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},"image/png")}catch(_){fail()}};
  img.onerror=fail;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)}
 $("ivPrint").onclick=invPrint;$("ivPng").onclick=invPNG;
-
-/* ---- cetak alamat (A5 portrait) ---- */
-const ADR_CSS=`
-.adr{box-sizing:border-box;width:148mm;height:209.8mm;background:#fff;color:#1f2a24;font-family:"Nunito","Segoe UI",system-ui,-apple-system,Arial,sans-serif;position:relative;overflow:hidden;display:flex;flex-direction:column;line-height:1.35}
-.adr *{box-sizing:border-box}
-.adr .abar{height:14px;background:linear-gradient(90deg,var(--ac),var(--ac2) 62%,var(--ac4));flex:none}
-.adr .ahd{display:flex;justify-content:space-between;align-items:center;gap:14px;padding:26px 38px 0;flex:none}
-.adr .abr{display:flex;gap:12px;align-items:center;min-width:0}
-.adr .alg{width:46px;height:46px;border-radius:14px;background:linear-gradient(135deg,var(--ac),var(--ac2));color:#fff;font-weight:800;font-size:24px;display:flex;align-items:center;justify-content:center;flex:none}
-.adr .alimg{max-height:50px;max-width:130px;object-fit:contain;display:block;flex:none}
-.adr .abn{font-size:18px;font-weight:800}
-.adr .atag{background:var(--ac);color:#fff;border-radius:999px;padding:7px 16px;font-size:11px;letter-spacing:2.4px;font-weight:800;text-transform:uppercase;white-space:nowrap}
-.adr .ato{margin:26px 38px 0;border-radius:22px;background:var(--ac3);border-left:9px solid var(--ac);padding:24px 26px 26px;flex:none}
-.adr .alb{font-size:11px;letter-spacing:2.2px;text-transform:uppercase;color:var(--ac);font-weight:800;margin-bottom:10px}
-.adr .anm{font-size:34px;font-weight:800;line-height:1.15;overflow-wrap:anywhere}
-.adr .atel{display:inline-block;margin-top:12px;background:#fff;border-radius:12px;padding:7px 16px;font-size:22px;font-weight:800;letter-spacing:.5px;color:var(--ac)}
-.adr .aal{margin-top:16px;font-size:21px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;font-weight:600}
-.adr .aal.sm{font-size:17px}.adr .aal.xs{font-size:14.5px}
-.adr .amt{display:flex;gap:10px;margin:16px 38px 0;flex:none}
-.adr .amc{flex:1;border:2px solid var(--ac4);border-radius:14px;padding:9px 14px;min-width:0}
-.adr .amc .alb{margin-bottom:3px;color:#8a9a91;font-size:9.5px}
-.adr .amc b{font-size:15px;overflow-wrap:anywhere}
-.adr .ant{margin:12px 38px 0;border:2.5px dashed var(--ac);border-radius:14px;padding:11px 16px;font-weight:800;font-size:16px;color:var(--ac);text-align:center;white-space:pre-wrap;flex:none}
-.adr .acut{margin:auto 38px 0;border-top:2px dashed #cdd9d2;position:relative;height:0;flex:none}
-.adr .acut span{position:absolute;left:12px;top:-11px;background:#fff;padding:0 8px;font-size:15px;color:#9aa8a0;line-height:20px}
-.adr .afr{display:flex;gap:14px;align-items:center;padding:22px 38px 0;flex:none}
-.adr .afr .alg{width:38px;height:38px;border-radius:11px;font-size:19px}
-.adr .afr .alimg{max-height:40px;max-width:100px}
-.adr .afr .alb{margin-bottom:3px;color:#8a9a91}
-.adr .afn{font-size:17px;font-weight:800}
-.adr .afc{font-size:13px;color:#51615a;white-space:pre-line;overflow-wrap:anywhere;margin-top:1px}
-.adr .abt{padding:14px 38px 20px;text-align:center;font-size:12px;color:#6b7a72;flex:none}
-.adr .abt b{color:var(--ac)}`;
-{const st=document.createElement("style");st.textContent=ADR_CSS+`
-#adWrap{position:relative;overflow:hidden;margin-top:12px;border-radius:12px;border:1px solid var(--ln);background:#e9f0ec}
-#adPaper{position:absolute;left:0;top:0;transform-origin:0 0;box-shadow:0 2px 14px #0003}`;document.head.appendChild(st)}
-let addrS=Object.assign({nama:"",tel:"",alamat:"",ref:"",eks:"",isi:"",note:"",fromN:"",fromT:""},ld("fp-addr",{}));
-const adIds={nama:"adNama",tel:"adTel",alamat:"adAlamat",ref:"adRef",eks:"adEks",isi:"adIsi",note:"adNote",fromN:"adFromN",fromT:"adFromT"};
-function adSplit(k){const t=String(k||"");const m=t.match(/(?:\+?62|0)[\d\s.\-]{7,16}\d/);if(!m)return{tel:"",alamat:t.trim()};
- return{tel:m[0].replace(/\s+/g," ").trim(),alamat:(t.slice(0,m.index)+" "+t.slice(m.index+m[0].length)).replace(/^[\s,;:\-\/|]+|[\s,;:\-\/|]+$/g,"").replace(/[ \t]*\n[ \t]*/g,"\n").trim()}}
-function adModel(){const g=k=>String(addrS[k]||"").trim();return{nama:g("nama"),tel:g("tel"),alamat:g("alamat"),ref:g("ref"),eks:g("eks"),isi:g("isi"),note:g("note"),fromN:g("fromN")||shop.name||"Frogress Shop",fromT:g("fromT")||shop.contact||""}}
-function adHTML(m){const e=esc,L=m.alamat.length;
- const mark=(cls)=>!tpl.showLogo?"":(tpl.logo?`<img class="alimg" src="${tpl.logo}" alt=""/>`:`<div class="alg">${e((m.fromN||"F").trim().charAt(0).toUpperCase())}</div>`);
- const metas=[["No. pesanan",m.ref],["Ekspedisi",m.eks],["Isi paket",m.isi]].filter(x=>x[1]);
- const d=new Date(),tg=tglPanjang(d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"));
- return `<div class="abar"></div>
-<div class="ahd"><div class="abr">${mark()}<div class="abn">${e(m.fromN)}</div></div><div class="atag">Pengiriman</div></div>
-<div class="ato"><div class="alb">Kepada · Penerima</div><div class="anm">${e(m.nama||"Nama penerima")}</div>${m.tel?`<div class="atel">${e(m.tel)}</div>`:""}<div class="aal${L>230?" xs":L>130?" sm":""}">${e(m.alamat||"Alamat lengkap penerima")}</div></div>
-${metas.length?`<div class="amt">${metas.map(x=>`<div class="amc"><div class="alb">${e(x[0])}</div><b>${e(x[1])}</b></div>`).join("")}</div>`:""}
-${m.note?`<div class="ant">${e(m.note)}</div>`:""}
-<div class="acut"><span>✂</span></div>
-<div class="afr">${mark()}<div style="min-width:0"><div class="alb">Dari · Pengirim</div><div class="afn">${e(m.fromN)}</div>${m.fromT?`<div class="afc">${e(m.fromT)}</div>`:""}</div></div>
-<div class="abt"><b>${e(shop.foot||"Terima kasih sudah berbelanja!")}</b> · ${e(tg)}</div>`}
-const adWrapHTML=m=>`<div class="adr" style="${themeVars()}">${adHTML(m)}</div>`;
-function fitAddr(){const w=$("adWrap").clientWidth||559,p=$("adPaper"),pw=p.offsetWidth||559,s=Math.min(1,w/pw);p.style.transform=`scale(${s})`;$("adWrap").style.height=Math.ceil(p.offsetHeight*s)+"px";p.style.left=Math.max(0,(w-pw*s)/2)+"px"}
-function drawAddr(){const p=$("adPaper");themeVars().split(";").forEach(kv=>{const i=kv.indexOf(":");p.style.setProperty(kv.slice(0,i),kv.slice(i+1))});p.innerHTML=adHTML(adModel());fitAddr()}
-function adRead(){Object.keys(adIds).forEach(k=>{addrS[k]=$(adIds[k]).value});sv("fp-addr",addrS)}
-function openAddr(){Object.keys(adIds).forEach(k=>{$(adIds[k]).value=addrS[k]||""});$("adFromN").placeholder=shop.name||"Frogress Shop";$("adFromT").placeholder=shop.contact||"WA / IG / alamat toko";openM($("mAddr"));drawAddr();setTimeout(()=>{fitAddr();$("adNama").focus()},80)}
-Object.keys(adIds).forEach(k=>{$(adIds[k]).addEventListener("input",()=>{adRead();drawAddr()})});
-sgBind($("adNama"),$("sgAddr"),c=>{const s=adSplit(c.kontak);$("adTel").value=s.tel;$("adAlamat").value=s.alamat;adRead()});
-$("bAddr").onclick=openAddr;
-$("adClose").onclick=()=>closeM();
-$("mAddr").addEventListener("click",e=>{if(e.target.id==="mAddr")closeM()});
-$("adClear").onclick=()=>{["nama","tel","alamat","ref","eks","isi","note"].forEach(k=>{$(adIds[k]).value=""});adRead();drawAddr();$("adNama").focus()};
-$("adSave").onclick=()=>{const m=adModel();if(!m.nama){toast("Isi nama penerima dulu");return}const k=[m.tel,m.alamat].filter(Boolean).join("\n");custSet(m.nama,k);toast("Tersimpan di data Customer")};
-window.addEventListener("resize",()=>{if($("mAddr").classList.contains("open"))fitAddr()});
-const adFile=m=>"Alamat "+(m.nama||"penerima").replace(/[^\p{L}\p{N} ._-]/gu,"").trim();
-function adPrint(){const m=adModel(),f=document.createElement("iframe");f.style.cssText="position:fixed;right:0;bottom:0;width:0;height:0;border:0";document.body.appendChild(f);
- const d=f.contentDocument;d.open();d.write(`<!doctype html><html><head><meta charset="utf-8"><title>${esc(adFile(m))}</title><style>@page{size:A5 portrait;margin:0}html,body{margin:0;background:#fff}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}${ADR_CSS}</style></head><body>${adWrapHTML(m)}</body></html>`);d.close();
- setTimeout(()=>{try{f.contentWindow.focus();f.contentWindow.print()}catch(_){toast("Gagal membuka cetak")}setTimeout(()=>f.remove(),3000)},350)}
-function adPNG(){const m=adModel(),p=$("adPaper"),w=Math.round(p.offsetWidth)||559,h=Math.round(p.offsetHeight)||794,k=2.5;
- const xml=`<svg xmlns="http://www.w3.org/2000/svg" width="${w*k}" height="${h*k}" viewBox="0 0 ${w} ${h}"><foreignObject x="0" y="0" width="${w}" height="${h}"><div xmlns="http://www.w3.org/1999/xhtml" style="width:${w}px;height:${h}px"><style>${ADR_CSS}</style>${adWrapHTML(m)}</div></foreignObject></svg>`;
- const img=new Image(),fail=()=>toast("Gagal membuat gambar. Pakai Cetak.");
- img.onload=()=>{const cv=document.createElement("canvas");cv.width=w*k;cv.height=h*k;const x=cv.getContext("2d");x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height);x.drawImage(img,0,0);
-  try{cv.toBlob(b=>{if(!b){fail();return}const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=adFile(m)+".png";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)},"image/png")}catch(_){fail()}};
- img.onerror=fail;img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(xml)}
-$("adPrint").onclick=adPrint;$("adPng").onclick=adPNG;
 
 /* ---- preview invoice di form order (khusus Offline) ---- */
 let fpvT=0;
