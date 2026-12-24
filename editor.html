@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Editor Input Foto Kartu</title>
+<link rel="icon" href="images/Frogress-shop.ico">
+<style>
+body{font:15px system-ui,sans-serif;max-width:900px;margin:auto;padding:16px;color:#141a2e;background:#fff linear-gradient(#ddd 1px,transparent 1px) 0 0/30px 30px}
+.item{display:flex;flex-wrap:wrap;gap:10px;align-items:center;border:1px solid #c5cbe0;border-radius:10px;padding:10px;margin:10px 0;background:#fff}
+img{width:60px;aspect-ratio:55/86.6;object-fit:cover;border-radius:4px}
+input,select,button{font:inherit;padding:8px}label{font-size:13px}
+#save{background:#2fb457;color:#fff;border:0;border-radius:8px;font-weight:600}
+body{color:#eef1ff;background:#0d1122 linear-gradient(#ffffff14 1px,transparent 1px) 0 0/64px 64px}
+.item{background:#1b2138;border-color:#ffffff2e}
+figure{margin:0;text-align:center;font-size:11px}figure img{display:block;width:48px}
+body{min-height:100vh;background-color:#0d1122;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:64px 64px}
+dialog{background:#1b2138;color:#eef1ff;border:1px solid #fff3;border-radius:10px;text-align:center}dialog canvas{width:min(75vw,40vh);touch-action:none;display:block;margin:0 auto 8px;cursor:crosshair}
+</style></head><body>
+<h1>Editor input foto kartu</h1>
+<p>1. Pilih 2 file sekaligus (depan dan belakang). Untuk banyak kartu, namai file seperti lotso-depan dan lotso-belakang. 2. Isi nama dan kategori. 3. Unduh ZIP, ekstrak, lalu upload isinya ke GitHub.</p>
+<p><input id="add" type="file" accept="image/*" multiple></p>
+<div id="list"></div>
+<dialog id="pd"><p>Warnai objek yang ingin timbul (dipakai 3D Doff dan 3D Glossy).</p><canvas id="pc" width="400" height="630"></canvas>
+<label>Ukuran kuas <input id="size" type="range" min="6" max="80" value="30"></label><br>
+<label><input id="erase" type="checkbox"> Penghapus</label> <button id="clear">Kosongkan</button> <button id="pok">Simpan</button> <button id="pno">Batal</button></dialog>
+<p><button id="save">Unduh ZIP</button> <span id="msg" role="status"></span></p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="data.js"></script>
+<script>
+const CATS={sultan:'Kartu Sultan',anime:'Anime',kpop:'Kpop','kartun-lucu':'Kartun Lucu',seni:'Seni'};
+const list=document.getElementById('list'),msg=document.getElementById('msg');
+let cards=(window.KARTU||[]).map(c=>({...c,files:{}}));
+function el(tag,props){return Object.assign(document.createElement(tag),props)}
+function draw(){
+  list.replaceChildren(...cards.map((c,i)=>{
+    const row=el('div',{className:'item'});
+    const prev=(key,text)=>{const f=el('figure',{}),src=c.files[key]?URL.createObjectURL(c.files[key]):c[key];if(src)f.append(el('img',{alt:text,src}),text);else f.textContent=text+': kosong';return f};
+    const name=el('input',{value:c.nama,oninput:e=>c.nama=e.target.value});
+    name.setAttribute('aria-label','Nama desain');
+    const sel=el('select',{onchange:e=>c.cat=e.target.value});
+    for(const k in CATS)sel.add(new Option(CATS[k],k,false,k===c.cat));
+    const pick=(key,text)=>{const l=el('label',{textContent:text+(c[key]||c.files[key]?' (ada) ':' ')});l.append(el('input',{type:'file',accept:'image/*',onchange:e=>{c.files[key]=e.target.files[0];draw()}}));return l};
+    const del=el('button',{textContent:'Hapus',onclick:()=>{cards.splice(i,1);draw()}});
+    const two=el('label',{textContent:'Depan + belakang (2 file) '});
+    two.append(el('input',{type:'file',accept:'image/*',multiple:true,onchange:e=>{const [a,b]=order([...e.target.files]);if(a)c.files.depan=a;if(b)c.files.belakang=b;draw()}}));
+    const swap=el('button',{textContent:'Tukar sisi',onclick:()=>{[c.files.depan,c.files.belakang]=[c.files.belakang,c.files.depan];[c.depan,c.belakang]=[c.belakang,c.depan];draw()}});
+    const tool=(text,fn)=>el('button',{textContent:text,onclick:()=>fn().catch(()=>msg.textContent='Gambar tidak bisa dibuka. Buka editor lewat website, atau pilih ulang fotonya.')});
+    row.append(tool('⟳ Putar depan',()=>rotate(c,'depan')),tool('⟳ Putar belakang',()=>rotate(c,'belakang')),tool('Tandai timbul',()=>paint(c)));
+    row.append(prev('depan','Depan'),prev('belakang','Belakang'),name,sel,two,swap,pick('maks','Maska timbul'),del);
+    return row;
+  }));
+}
+const isBack=f=>/(belakang|back)$/i.test(f.name.replace(/\.\w+$/,''));
+const base=f=>f.name.replace(/\.\w+$/,'').replace(/[-_ ]*(depan|belakang|front|back)$/i,'');
+const order=a=>a.sort((x,y)=>isBack(x)-isBack(y)||x.name.localeCompare(y.name,undefined,{numeric:true}));
+document.getElementById('add').onchange=e=>{
+  const all=[...e.target.files],groups={};
+  for(const f of all)(groups[all.length===2?base(all[0]):base(f)]??=[]).push(f);
+  for(const g of Object.values(groups)){const [a,b]=order(g);cards.push({nama:base(a),cat:'anime',files:{depan:a,belakang:b}})}
+  e.target.value='';draw();
+};
+async function source(c,key){
+  if(c.files[key])return c.files[key];
+  const r=await fetch(c[key]);if(!r.ok)throw 0;return r.blob();
+}
+const toBlob=cv=>new Promise(ok=>cv.toBlob(ok,'image/png'));
+async function rotate(c,key){
+  if(!c.files[key]&&!c[key])return;
+  const b=await createImageBitmap(await source(c,key)),cv=el('canvas',{width:b.height,height:b.width}),x=cv.getContext('2d');
+  x.translate(cv.width,0);x.rotate(Math.PI/2);x.drawImage(b,0,0);
+  c.files[key]=await toBlob(cv);
+  if(key==='depan'){delete c.maks;delete c.files.maks;msg.textContent='Diputar. Tanda timbul perlu dibuat ulang.'}
+  draw();
+}
+const pd=document.getElementById('pd'),pc=document.getElementById('pc'),px=pc.getContext('2d');
+const layer=el('canvas',{width:400,height:630}),lx=layer.getContext('2d');
+let photo,target,down=null;
+function cover(x,b){const s=Math.max(400/b.width,630/b.height);x.drawImage(b,(400-b.width*s)/2,(630-b.height*s)/2,b.width*s,b.height*s)}
+function show(){px.drawImage(photo,0,0);px.globalAlpha=.55;px.drawImage(layer,0,0);px.globalAlpha=1}
+async function paint(c){
+  if(!c.files.depan&&!c.depan)return;
+  const b=await createImageBitmap(await source(c,'depan'));
+  target=c;photo=el('canvas',{width:400,height:630});cover(photo.getContext('2d'),b);
+  lx.clearRect(0,0,400,630);
+  if(c.files.maks||c.maks){
+    cover(lx,await createImageBitmap(await source(c,'maks')));
+    const d=lx.getImageData(0,0,400,630),p=d.data;
+    for(let i=0;i<p.length;i+=4){p[i+3]=p[i];p[i]=255;p[i+1]=40;p[i+2]=90}
+    lx.putImageData(d,0,0);
+  }
+  show();pd.showModal();
+}
+function dot(e){
+  const r=pc.getBoundingClientRect(),x=(e.clientX-r.left)*400/r.width,y=(e.clientY-r.top)*630/r.height;
+  lx.globalCompositeOperation=document.getElementById('erase').checked?'destination-out':'source-over';
+  lx.strokeStyle='#ff285a';lx.lineCap='round';lx.lineWidth=document.getElementById('size').value;
+  lx.beginPath();lx.moveTo(...(down||[x,y]));lx.lineTo(x+.1,y);lx.stroke();down=[x,y];show();
+}
+pc.onpointerdown=e=>{down=null;pc.setPointerCapture(e.pointerId);dot(e)};
+pc.onpointermove=e=>{if(e.buttons)dot(e)};
+document.getElementById('clear').onclick=()=>{lx.clearRect(0,0,400,630);show()};
+document.getElementById('pno').onclick=()=>pd.close();
+document.getElementById('pok').onclick=async()=>{
+  const cv=el('canvas',{width:400,height:630}),x=cv.getContext('2d');
+  const d=lx.getImageData(0,0,400,630),p=d.data,used=p.some((v,i)=>i%4===3&&v>0);
+  for(let i=0;i<p.length;i+=4){p[i]=p[i+1]=p[i+2]=p[i+3];p[i+3]=255}
+  x.putImageData(d,0,0);
+  if(used)target.files.maks=await toBlob(cv);else{delete target.maks;delete target.files.maks}
+  pd.close();draw();
+};
+async function shrink(file){
+  const bmp=await createImageBitmap(file),c=el('canvas',{width:800,height:1260}),x=c.getContext('2d');
+  const s=Math.max(800/bmp.width,1260/bmp.height);
+  x.fillStyle='#fff';x.fillRect(0,0,800,1260);
+  x.drawImage(bmp,(800-bmp.width*s)/2,(1260-bmp.height*s)/2,bmp.width*s,bmp.height*s);
+  return new Promise(ok=>c.toBlob(ok,'image/jpeg',.88));
+}
+document.getElementById('save').onclick=async()=>{
+  try{
+    msg.textContent='Menyiapkan…';
+    const zip=new JSZip(),out=[],stamp=Date.now().toString(36);
+    for(const [i,c] of cards.entries()){
+      const d={nama:c.nama,cat:c.cat};
+      for(const key of ['depan','belakang','maks']){
+        if(c.files[key]){
+          const slug=c.nama.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'kartu';
+          d[key]=`images/galeri/${slug}-${key}-${stamp}${i}.jpg`;
+          zip.file(d[key],await shrink(c.files[key]));
+        }else if(c[key])d[key]=c[key];
+      }
+      out.push(d);
+    }
+    zip.file('data.js','window.KARTU='+JSON.stringify(out,null,1)+';');
+    const a=el('a',{href:URL.createObjectURL(await zip.generateAsync({type:'blob'})),download:'galeri-kartu.zip'});
+    a.click();msg.textContent='ZIP sudah diunduh.';
+  }catch(e){msg.textContent='Gagal membuat ZIP. Cek koneksi internet dan format foto (JPG/PNG).'}
+};
+draw();
+</script></body></html>

@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Galeri Kartu E-Money Custom | Frogress Shop</title>
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&family=Outfit:wght@400;600&display=swap" rel="stylesheet">
+<link rel="icon" href="images/Frogress-shop.ico">
+<style>
+:root{--ink:#141a2e;--mu:#5b6480;--hd:#171b2b;--ac:#2fb457;--go:#d9a520}
+*{box-sizing:border-box;margin:0;padding:0}
+body{color:var(--ink);font:16px/1.5 Outfit,system-ui,sans-serif;background-color:#fff;background-image:linear-gradient(#bbb8 1px,transparent 1px),linear-gradient(90deg,#bbb8 1px,transparent 1px),conic-gradient(from 90deg at 50% 50%,#2fb45714 25%,transparent 0 50%,#3d7bff12 0 75%,transparent 0);background-size:30px 30px,30px 30px,240px 240px}
+a{color:inherit;text-decoration:none}
+header{position:sticky;top:0;z-index:3;background:var(--hd);color:#fff;border-bottom:4px solid var(--ac)}
+.bar{max-width:1280px;margin:auto;display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding:10px 16px}
+.logo{display:flex;align-items:center;gap:10px;margin-right:auto;font:700 18px/1.1 'Chakra Petch',sans-serif}
+.logo img{height:36px}.logo small{display:block;font:400 12px Outfit,sans-serif;opacity:.7}
+summary{cursor:pointer;list-style:none;padding:8px 4px;font-weight:600}
+summary::after{content:" \25BE"}
+details{position:relative}
+#cats{position:absolute;right:0;top:100%;background:var(--hd);border-top:3px solid var(--ac);display:grid;min-width:200px;padding:6px;z-index:4}
+#cats button{background:none;border:0;color:#fff;text-align:left}
+.hero,main{max-width:1280px;margin:auto;padding:16px}
+h1{font:700 clamp(28px,6vw,52px)/1.1 'Chakra Petch',sans-serif;text-align:center}
+.hero p{text-align:center;color:var(--mu)}
+button,input{font:600 14px Outfit,sans-serif;border-radius:10px;border:1px solid #c5cbe0;background:#fff;color:var(--ink);padding:10px 14px;cursor:pointer}
+[aria-pressed=true],#cats [aria-pressed=true]{background:var(--ac);color:#fff}
+#q{display:block;margin:12px auto 0;width:min(100%,420px);cursor:text}
+#grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(min-width:640px){#grid{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:1024px){#grid{grid-template-columns:repeat(6,1fr);gap:20px}}
+.card{background:none;border:0;padding:0;text-align:left;transition:transform .2s}
+.card:hover,.card:focus-visible{transform:translateY(-6px)}
+.card img{width:100%;aspect-ratio:55/86.6;object-fit:cover;border-radius:6%/4%;display:block;box-shadow:0 6px 16px #141a2e33}
+.card.sultan img{outline:2px solid var(--go)}
+.card span{display:block;font-size:13px;margin-top:6px}
+#empty{text-align:center;padding:32px}
+dialog{border:0;background:transparent;color:#fff;width:100%;height:100%;max-width:none;max-height:none;overflow:auto;padding:12px}
+dialog::backdrop{background:#0b102399}
+.view{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+#close,.arrow{position:fixed;z-index:5;width:44px;height:44px;border-radius:50%;padding:0;font-size:28px;line-height:1;background:#171b2bdd;color:#fff;border-color:#fff5}
+#close{top:12px;right:12px}.arrow{top:40%}#prev{left:8px}#next{right:8px}
+@media(min-width:900px){#prev{left:calc(50% - 280px)}#next{right:calc(50% - 280px)}}
+#stage{perspective:1200px;width:min(68vw,calc(60vh*.635),380px);aspect-ratio:55/86.6;touch-action:none;cursor:grab}
+#card{position:relative;width:100%;height:100%;transform-style:preserve-3d}
+#card canvas{position:absolute;inset:0;width:100%;height:100%;border-radius:6%/4%;backface-visibility:hidden}
+#back{transform:rotateY(180deg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+#title{font:600 20px 'Chakra Petch',sans-serif;text-align:center;text-shadow:0 1px 6px #000}
+#note{font-size:13px;text-align:center;max-width:420px;text-shadow:0 1px 4px #000}
+#wa{background:var(--ac);padding:10px 16px;border-radius:10px;font-weight:600}
+footer{background:var(--hd);color:#c9cfe6;border-top:4px solid var(--ac);margin-top:40px;padding:28px 16px}
+.cols{max-width:1280px;margin:auto;display:grid;gap:20px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr))}
+.cols a{display:block;padding:4px 0;font-size:14px}.cols b{color:#fff}
+.copy{max-width:1280px;margin:20px auto 0;border-top:1px solid #fff2;padding-top:12px;font-size:12px}
+body{color:#eef1ff;background-color:#0d1122;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px),conic-gradient(from 90deg,#2fb45714 25%,transparent 0 50%,#3d7bff12 0 75%,transparent 0);background-size:64px 64px,64px 64px,512px 512px}
+.hero p{color:#aab3d6}
+button,input{background:#1b2138;color:#eef1ff;border-color:#ffffff2e}
+details{position:static}header .bar{position:relative}
+#cats{left:0;right:0;margin-left:auto;max-width:520px;background:#1a1a1a;max-height:75vh;overflow:auto;padding:14px 16px;gap:4px}
+#cats h2{font:600 13px Outfit,sans-serif;color:#bbb;border-bottom:1px solid #444;padding-bottom:8px}
+#cats button{display:flex;align-items:center;gap:14px;padding:10px 0;font-style:italic;font-size:15px;white-space:normal}
+#cats button[aria-pressed=true]{background:#ffffff14}
+.thumbs{display:flex;gap:3px;width:147px;flex:none}.thumbs img{width:34px;height:54px;object-fit:cover;border-radius:3px}
+.logo small{font-size:14px;opacity:1;font-weight:600}.logo img,.flogo{height:40px;width:auto;max-width:180px;object-fit:contain}
+body,header,footer,#cats{background-color:#0d1122;background-image:linear-gradient(#ffffff14 1px,transparent 1px),linear-gradient(90deg,#ffffff14 1px,transparent 1px);background-size:64px 64px}
+</style>
+</head>
+<body>
+<header><div class="bar">
+<a class="logo" href="galeri.html"><img src="https://emoneycustom.biz.id/images/logo-frogress-footer.png" alt="Frogress Shop"><small>Gallery Card</small></a>
+<a href="https://emoneycustom.biz.id/index.html">Toko</a>
+<details id="menu"><summary>Kategori</summary><div id="cats"></div></details>
+</div></header>
+<div class="hero"><h1 id="head">Gallery Card</h1><p>Ketuk kartu untuk preview. Geser kartu untuk melihat belakangnya.</p>
+<input id="q" type="search" placeholder="Cari desain, mis. lotso" aria-label="Cari desain"></div>
+<main><div id="grid"></div><p id="empty">Memuat desain…</p></main>
+<footer><div class="cols">
+<div><img class="flogo" src="https://emoneycustom.biz.id/images/logo-frogress-footer.png" alt="Frogress Shop"><p>Cetak e-money custom print UV. Tangerang, Banten.</p></div>
+<div><b>Kategori</b><a href="https://emoneycustom.biz.id/emoney-kartu-sultan.html">Kartu Sultan</a><a href="https://emoneycustom.biz.id/emoney-anime.html">Anime</a><a href="https://emoneycustom.biz.id/emoney-kpop.html">Kpop</a><a href="https://emoneycustom.biz.id/emoney-kartun-lucu.html">Kartun Lucu</a><a href="https://emoneycustom.biz.id/emoney-seni.html">Seni</a></div>
+<div><b>Bantuan</b><a href="https://emoneycustom.biz.id/cara-pemesanan.html">Cara Pemesanan</a><a href="https://emoneycustom.biz.id/informasi-pengiriman.html">Pengiriman</a><a href="https://emoneycustom.biz.id/garansi-dan-retur.html">Garansi dan Komplain</a><a href="https://emoneycustom.biz.id/hubungi-kami.html">Hubungi Kami</a></div>
+<div><b>Toko online</b><a href="https://shopee.co.id/frogress.shop">Shopee</a><a href="https://www.tokopedia.com/frogress-shop">Tokopedia</a><a href="https://www.instagram.com/frogress_shop/">Instagram</a><a href="https://wa.me/628561361446">WhatsApp</a></div>
+</div><div class="copy">© 2026 Frogress Shop</div></footer>
+
+<dialog id="dlg" aria-labelledby="title">
+<button id="close" aria-label="Tutup">×</button><button id="prev" class="arrow" aria-label="Sebelumnya">‹</button><button id="next" class="arrow" aria-label="Berikutnya">›</button>
+<div class="view">
+<div id="stage" tabindex="0" aria-label="Geser atau tekan Enter untuk membalik kartu"><div id="card"><canvas id="front" width="400" height="630"></canvas><canvas id="back" width="400" height="630"></canvas></div></div>
+<div id="title"></div><div class="row" id="fins"></div><div id="note"></div>
+<a id="wa" target="_blank" rel="noopener">Pesan lewat WhatsApp</a>
+</div>
+</dialog>
+
+<script>document.write('<script src="data.js?v='+Date.now()+'"><\/script>')</script>
+<script>
+const $=id=>document.getElementById(id);
+const CATS={sultan:'Kartu Sultan',anime:'Anime',kpop:'Kpop','kartun-lucu':'Kartun Lucu',seni:'Seni'};
+const PAGE={sultan:'emoney-kartu-sultan.html'};
+/* Desain manual (opsional): {nama,cat,depan,belakang,maks}
+   maks = gambar hitam putih, bagian PUTIH jadi timbul */
+const MANUAL=window.KARTU||[];
+const FIN={doff:'Doff',glossy:'Glossy',d3d:'3D Doff',g3d:'3D Glossy',auto:'3D Auto'};
+const NOTE={doff:'Matte: pantulan lembut, tidak silau.',glossy:'Mengkilap: garis pantul mengikuti kemiringan kartu.',d3d:'Hanya objek utama yang timbul, permukaan doff.',g3d:'Hanya objek utama yang timbul dan mengkilap.',auto:'Warna gelap lebih timbul, warna terang lebih rendah.'};
+let items=[],shown=[],cat='semua',cur,fin='doff',F,B,flipped=false,rx=0,ry=0;
+
+function holder(name,back){
+  const c=document.createElement('canvas');c.width=400;c.height=630;const x=c.getContext('2d');
+  const g=x.createLinearGradient(0,0,400,630);g.addColorStop(0,'#222c78');g.addColorStop(1,'#0d7d8c');
+  x.fillStyle=g;x.fillRect(0,0,400,630);x.fillStyle='#fff';x.textAlign='center';x.font='bold 28px sans-serif';
+  if(back){x.fillStyle='#111';x.fillRect(0,60,400,80);x.fillStyle='#fff'}
+  name.replace(/^Emoney /,'').split(' ').forEach((w,i)=>x.fillText(w,200,280+i*36));
+  return c.toDataURL();
+}
+async function getDoc(u){const r=await fetch(u);if(!r.ok)throw 0;return new DOMParser().parseFromString(await r.text(),'text/html')}
+async function loadCat(k){
+  const page=new URL(PAGE[k]||`emoney-${k}.html`,location.href),doc=await getDoc(page),seen=new Set();
+  const links=[...doc.querySelectorAll('a[href*="produk/"]')].filter(a=>!seen.has(a.getAttribute('href'))&&seen.add(a.getAttribute('href')));
+  return Promise.all(links.map(async a=>{
+    const url=new URL(a.getAttribute('href'),page),img=a.querySelector('img');
+    let src=img&&(img.getAttribute('data-src')||img.getAttribute('src'));
+    let nama=(a.querySelector('h3,strong,b')||img||a).textContent||img?.alt||'';
+    nama=(nama.trim()||url.pathname.split('/').pop().replace('.html','').replace(/-/g,' '));
+    if(src)src=new URL(src,page).href;
+    else try{src=(await getDoc(url)).querySelector('meta[property="og:image"]').content}catch(e){}
+    return {nama,cat:k,depan:src||holder(nama)};
+  }));
+}
+function render(){
+  const q=$('q').value.toLowerCase();
+  shown=items.filter(d=>(cat==='semua'||(cat==='lotso'?/lotso/i.test(d.nama):d.cat===cat))&&d.nama.toLowerCase().includes(q));
+  $('grid').replaceChildren(...shown.map((d,i)=>{
+    const b=document.createElement('button');b.className='card '+d.cat;
+    const im=new Image();im.src=d.depan;im.alt='';im.loading='lazy';im.onerror=()=>{im.onerror=null;im.src=d.depan=holder(d.nama)};
+    const s=document.createElement('span');s.textContent=d.nama;
+    b.append(im,s);b.onclick=()=>open(i,im.getBoundingClientRect());return b;
+  }));
+  $('empty').textContent=shown.length?'':'Belum ada desain di sini. Coba kategori atau kata lain.';
+}
+function chips(box,list,get,set){
+  box.replaceChildren(...Object.entries(list).map(([k,v])=>{
+    const b=document.createElement('button');b.textContent=v;b.setAttribute('aria-pressed',k===get());
+    b.onclick=()=>{set(k);[...box.children].forEach(c=>c.setAttribute('aria-pressed',c===b))};return b;
+  }));
+}
+const load=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+/* gambar -> data piksel dengan crop "cover" */
+function pixels(img){
+  const c=document.createElement('canvas');c.width=400;c.height=630;const x=c.getContext('2d',{willReadFrequently:true});
+  const s=Math.max(400/img.width,630/img.height);
+  x.drawImage(img,(400-img.width*s)/2,(630-img.height*s)/2,img.width*s,img.height*s);
+  try{return x.getImageData(0,0,400,630)}catch(e){return c}
+}
+function blur(h){const o=h.slice();for(let y=2;y<628;y++)for(let x=2;x<398;x++){const i=y*400+x;o[i]=(h[i]*2+h[i-2]+h[i+2]+h[i-800]+h[i+800])/6}return o}
+function height(data,mask,d){
+  if(!data.data)return null;
+  const n=400*630,L=new Float32Array(n),h=new Float32Array(n),p=data.data;
+  for(let i=0;i<n;i++)L[i]=(p[i*4]*.3+p[i*4+1]*.59+p[i*4+2]*.11)/255;
+  const grain=i=>((Math.imul(i^(i>>7),2654435761)>>>24)/255-.5);
+  if(fin==='auto'){for(let i=0;i<n;i++){const k=1-L[i];h[i]=k+grain(i)*k*.35}return blur(h)}
+  if(mask&&mask.data){for(let i=0;i<n;i++)h[i]=mask.data[i*4]/255}
+  else if(d.cat==='sultan'){
+    for(let y=470;y<627;y++)for(let x=3;x<397;x++){const i=y*400+x;h[i]=Math.abs(L[i+3]-L[i-3])+Math.abs(L[i+1200]-L[i-1200])>.18?1:0}
+  }else{
+    /* perkiraan subjek: warna yang beda dari tepi gambar, dekat tengah */
+    const bg=[0,0,0];let c=0;
+    for(let i=0;i<n;i++){const x=i%400,y=i/400|0;if(x<10||x>389||y<10||y>619){for(let k=0;k<3;k++)bg[k]+=p[i*4+k];c++}}
+    const sal=new Float32Array(n);let m=0,q=0;
+    for(let i=0;i<n;i++){const x=(i%400-200)/170,y=((i/400|0)-300)/250;
+      const v=Math.hypot(p[i*4]-bg[0]/c,p[i*4+1]-bg[1]/c,p[i*4+2]-bg[2]/c)/441*Math.exp(-(x*x+y*y));sal[i]=v;m+=v;q+=v*v}
+    m/=n;const t=m+.7*Math.sqrt(Math.max(0,q/n-m*m));
+    for(let i=0;i<n;i++)h[i]=sal[i]>t?1:0;
+  }
+  const o=blur(blur(blur(blur(h))));for(let i=0;i<n;i++)o[i]*=1+(1-L[i])*.25+grain(i)*.12;return o;
+}
+function shade(){
+  if(!F)return;
+  for(const [cv,s] of [[$('front'),F],[$('back'),B]]){
+    const x=cv.getContext('2d'),out=x.createImageData(400,630),o=out.data,p=s.px.data,h=s.h;
+    const gloss=fin==='glossy'||fin==='g3d',relief=(fin==='d3d'||fin==='g3d'||fin==='auto')&&h;
+    const lx=-.4+ry/40,ly=-.5-rx/40,band=.9+ry/45-rx/60;
+    if(!p){
+      x.drawImage(s.px,0,0);
+      const g=x.createLinearGradient(0,0,400,630),m=Math.max(.15,Math.min(.85,.45+ry/60-rx/80));
+      g.addColorStop(0,'#fff0');g.addColorStop(m,gloss?'#fff8':'#fff2');g.addColorStop(1,'#fff0');
+      x.fillStyle=g;x.fillRect(0,0,400,630);continue;
+    }
+    for(let y=0,i=0;y<630;y++)for(let c=0;c<400;c++,i++){
+      let light=1,spec=0;
+      if(relief&&c>2&&c<397&&y>2&&y<627){
+        const t=-((h[i+1]-h[i-1])*lx+(h[i+400]-h[i-400])*ly)*3;
+        const sh=Math.max(0,h[i+(lx<0?-3:3)+(ly<0?-1200:1200)]-h[i]);
+        light=1+t*.8+(h[i]-.5)*.18-sh*.45;
+        spec=t*70+h[i]*10;
+        if(gloss&&t>0)spec+=t*t*260;
+      }
+      const u=c/400+y/630-band;
+      const w=fin==='g3d'?(h?Math.min(1,h[i]):0):gloss?1:0;
+      spec+=w*(150*Math.exp(-u*u*90)+60*Math.exp(-(u-.35)*(u-.35)*900))+(1-w)*22*Math.exp(-u*u*4);
+      const j=i*4;
+      for(let k=0;k<3;k++){let v=p[j+k];if(w<.5)v=v*.92+14;else v=(v-128)*1.08+128;o[j+k]=v*light+spec}
+      o[j+3]=255;
+    }
+    x.putImageData(out,0,0);
+  }
+}
+let wait=false;
+const redraw=()=>{if(wait)return;wait=true;requestAnimationFrame(()=>{wait=false;shade()})};
+function turn(){$('card').style.transform=`rotateX(${rx}deg) rotateY(${ry+(flipped?180:0)}deg)`}
+let sweepId=0;
+function sweep(){
+  cancelAnimationFrame(sweepId);
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const t0=performance.now();$('card').style.transition='none';
+  const tick=t=>{const k=Math.min(1,(t-t0)/2200);ry=Math.sin(k*Math.PI*2)*18;rx=Math.sin(k*Math.PI)*6;turn();shade();if(k<1)sweepId=requestAnimationFrame(tick)};
+  sweepId=requestAnimationFrame(tick);
+}
+function setFin(k){
+  fin=k;$('note').textContent=NOTE[k]+(F&&!F.px.data?' Efek timbul aktif bila dibuka lewat website.':' Tampilan ini simulasi.');
+  if(F){F.h=height(F.px,F.mask,cur);B.h=fin==='auto'?height(B.px,null,cur):null;sweep()}
+  $('wa').href='https://wa.me/628561361446?text='+encodeURIComponent(`Halo Frogress Shop, saya mau pesan ${cur.nama}, finishing ${FIN[k]}.`);
+}
+let token=0;
+async function open(i,from){
+  const d=cur=shown[i],t=++token;F=null;flipped=false;rx=ry=0;turn();
+  $('title').textContent=d.nama;
+  for(const id of ['front','back'])$(id).getContext('2d').clearRect(0,0,400,630);
+  if(!$('dlg').open)$('dlg').showModal();
+  setFin(fin);
+  if(from&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
+    const to=$('stage').getBoundingClientRect();
+    $('stage').animate([{transformOrigin:'0 0',transform:`translate(${from.left-to.left}px,${from.top-to.top}px) scale(${from.width/to.width}) rotateY(-70deg)`},{transformOrigin:'0 0',transform:'none'}],{duration:550,easing:'cubic-bezier(.2,.9,.25,1.1)'});
+  }
+  const safe=async(src,alt)=>{try{return pixels(await load(src||alt))}catch(e){return pixels(await load(alt))}};
+  const [f,b,m]=await Promise.all([safe(d.depan,holder(d.nama)),safe(d.belakang,holder('Frogress Shop',1)),d.maks?safe(d.maks,holder('')):null]);
+  if(t!==token)return;
+  F={px:f,mask:m};B={px:b};setFin(fin);
+}
+function menu(){
+  const h=document.createElement('h2');h.textContent='Kategori galeri';
+  $('cats').replaceChildren(h,...Object.entries({semua:'Semua desain',...CATS,lotso:'Lotso'}).map(([k,v])=>{
+    const b=document.createElement('button'),t=document.createElement('span');t.className='thumbs';
+    items.filter(d=>k==='semua'||(k==='lotso'?/lotso/i.test(d.nama):d.cat===k)).slice(0,4).forEach(d=>{const i=new Image();i.src=d.depan;i.alt='';i.loading='lazy';t.append(i)});
+    b.append(t,v);b.setAttribute('aria-pressed',k===cat);
+    b.onclick=()=>{cat=k;$('menu').open=false;$('head').textContent=k==='semua'?'Gallery Card':v;menu();render();scrollTo(0,0)};
+    return b;
+  }));
+}
+chips($('fins'),FIN,()=>fin,setFin);
+$('q').oninput=render;
+$('close').onclick=()=>$('dlg').close();
+const step=n=>{if(!shown.length)return;open((shown.indexOf(cur)+n+shown.length)%shown.length);$('stage').animate([{transform:`translateX(${n*80}px)`,opacity:0},{transform:'none',opacity:1}],{duration:300,easing:'ease-out'})};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+function flip(){flipped=!flipped;rx=ry=0;$('card').style.transition='transform .6s';turn();redraw()}
+let drag=null;
+const st=$('stage');
+st.onpointerdown=e=>{cancelAnimationFrame(sweepId);drag={x:e.clientX,dx:0};st.setPointerCapture(e.pointerId);$('card').style.transition='none'};
+st.onpointermove=e=>{
+  if(!drag&&e.pointerType!=='mouse')return;
+  const r=st.getBoundingClientRect();
+  if(drag){drag.dx=e.clientX-drag.x;ry=Math.max(-90,Math.min(90,drag.dx*.5))}
+  else ry=((e.clientX-r.left)/r.width-.5)*30;
+  rx=(.5-(e.clientY-r.top)/r.height)*20;turn();redraw();
+};
+st.onpointerup=()=>{if(!drag)return;const d=drag.dx;drag=null;if(Math.abs(d)>50)flip();else{rx=ry=0;turn()}};
+st.onpointercancel=()=>{drag=null;rx=ry=0;turn()};
+st.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();flip()}};
+$('dlg').onkeydown=e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)};
+$('dlg').onclick=e=>{if(e.target===$('dlg')||e.target.className==='view')$('dlg').close()};
+(async()=>{
+  const res=await Promise.allSettled(Object.keys(CATS).map(loadCat));
+  const own=new Set(MANUAL.map(d=>d.nama.toLowerCase()));
+  items=[...MANUAL,...res.flatMap(r=>r.value||[]).filter(d=>!own.has(d.nama.toLowerCase()))];
+  if(!items.length)items=['Demon Slayer V.1','Demon Tanjiro Baru','Naruto','HXH Karakter','HXH Lisensi','Pokemon Fan Umum','Pokemon Pikachu','Pokemon Charizard','Yu-Gi-Oh TCG'].map(n=>({nama:'Emoney '+n,cat:'anime',depan:holder(n)}));
+  render();menu();
+})();
+</script>
+</body>
+</html>
