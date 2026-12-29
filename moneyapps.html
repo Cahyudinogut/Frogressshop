@@ -446,6 +446,9 @@
   const wIcon = nama => ((state.wallets.find(w => w.nama===nama)||{}).ikon) || '👛';
 
   /* ---------- Penghubung ke Apps Script (atau mode demo) ---------- */
+  // TEMPEL LINK /exec ANDA DI ANTARA TANDA KUTIP
+  const API_URL = 'TEMPEL_LINK_EXEC_DI_SINI';
+  const TERSAMBUNG = API_URL.startsWith('https://');
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 
   const DEMO = (() => {
@@ -500,11 +503,28 @@
     };
   })();
 
+  let pinMem = '';
+  function ambilPin(){
+    try { pinMem = pinMem || localStorage.getItem('pin') || ''; } catch(e){}
+    if (!pinMem){
+      pinMem = (prompt('Masukkan PIN Catatan Keuangan') || '').trim();
+      try { localStorage.setItem('pin', pinMem); } catch(e){}
+    }
+    return pinMem;
+  }
   function api(fn, ...args){
-    return new Promise((resolve, reject) => {
+    if (IS_GAS || !TERSAMBUNG) return new Promise((resolve, reject) => {
       if (IS_GAS) google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
       else setTimeout(() => { try { resolve(DEMO[fn](...args)); } catch(e){ reject(e); } }, 250);
     });
+    // tanpa header Content-Type supaya tidak diblokir CORS
+    return fetch(API_URL, {method:'POST', body:JSON.stringify({pin:ambilPin(), fn, args})})
+      .then(r => r.json())
+      .then(j => {
+        if (j.ok) return j.data;
+        if (j.error === 'PIN salah'){ pinMem = ''; try { localStorage.removeItem('pin'); } catch(e){} }
+        throw new Error(j.error);
+      });
   }
 
   /* ---------- State ---------- */
@@ -994,7 +1014,7 @@
   $('#addSheet').onkeydown = e => { if (e.key==='Enter') save(); };
   document.onkeydown = e => { if (e.key==='Escape') closeSheets(); };
 
-  if (!IS_GAS) $('#demoNote').hidden = false;
+  if (!IS_GAS && !TERSAMBUNG) $('#demoNote').hidden = false;
   paintSound();
   $('#sndBtn').onclick = () => {
     soundOn = !soundOn;
