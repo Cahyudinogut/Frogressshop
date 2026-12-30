@@ -260,24 +260,63 @@
   @keyframes glow{50%{box-shadow:0 8px 40px rgba(255,214,10,.75)}}
   @keyframes ring{4%,12%{rotate:14deg}8%,16%{rotate:-14deg}20%{rotate:0deg}}
   @media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+
+  /* toast benar-benar tersembunyi saat tidak dipakai */
+  .toast{visibility:hidden;transition:transform .3s,visibility .3s}.toast.show{visibility:visible}
+  header{gap:6px}.bell{width:38px;height:38px;font-size:17px}.hello h1{font-size:19px}
+  #hadis{cursor:pointer;min-height:128px;margin-top:8px}
+  #hadis b{font-size:13px}#hadis small{display:block;margin-top:8px;font-size:11px;color:var(--muted);font-weight:600}
+  .dots{display:flex;gap:5px;justify-content:center;margin-top:8px}
+  .dots i{width:6px;height:6px;border-radius:9px;background:var(--line);transition:.3s}.dots i.on{width:18px;background:var(--accent)}
+  .setup{padding:16px;margin-bottom:16px;border:2px solid var(--accent)}
+  .setup label{display:block;font-size:12px;font-weight:700;margin:10px 0 4px}.setup .inp{width:100%}
+  .s-msg{font-size:12px;color:var(--out);margin:8px 0;min-height:16px}
+  .s-off{display:block;margin:10px auto 0;border:0;background:none;color:var(--muted);text-decoration:underline}
+  /* ===== Tema terang ===== */
+  :root[data-theme="light"]{color-scheme:light;--bg:#F4F6FF;--card:#FFFFFF;--ink:#10142F;--muted:#4C5482;--line:#C9D0EE;
+    --lav:#8D97D6;--lav-2:#E3E7FF;--mint:#0A9D5B;--mint-2:#D3F6E5;--red-2:#FFE0E8;--blue-2:#DCEEFF;
+    --in:#08804A;--out:#D0174B;--tf:#0668A8;--accent:#8A5A00;--shadow:0 8px 22px rgba(30,40,110,.14)}
+  [data-theme="light"] body{background:var(--bg)}
+  [data-theme="light"] .quote p{color:#2B3263}
+  [data-theme="light"] :is(.day-c,.inp){background:#EEF1FD}
+  [data-theme="light"] .day-c.has-in{background:#CFF3E0}[data-theme="light"] .day-c.has-out{background:#FFD9E3}
+  [data-theme="light"] .day-c.has-in.has-out{background:linear-gradient(160deg,#CFF3E0 50%,#FFD9E3 50%)}
+  [data-theme="light"] .day-c.sel{background:var(--lav-2)}
+  [data-theme="light"] .balance{--muted:#B4BCE3;--in:#2CF598;--out:#FF5C85;--tf:#45CCFF;background:#FFCB05}
+  [data-theme="light"] .demo{background:#FFEFC2}
+  [data-theme="light"] .toast{background:#10142F;color:#fff}
+  [data-theme="light"] :is(.add,.btn.primary,.cat.on,.cat.on .n){color:#fff}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="demo" id="demoNote" hidden>Mode pratinjau — data contoh, belum terhubung ke Google Sheets</div>
+  <section class="card setup" id="setup" hidden>
+    <h2>🔗 Hubungkan ke Google Sheet</h2>
+    <label for="sLink">Link Apps Script (berakhiran /exec)</label>
+    <input class="inp" id="sLink" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+    <label for="sPin">PIN (sama dengan di Code.gs)</label>
+    <input class="inp" id="sPin" type="password" autocomplete="off">
+    <p class="s-msg" id="sMsg" aria-live="polite"></p>
+    <button class="btn primary" id="sSave" type="button">Hubungkan</button>
+    <button class="s-off" id="sOff" type="button" hidden>Putuskan sambungan di HP ini</button>
+  </section>
 
   <header>
     <div class="hello">
       <small id="greet">Halo</small>
       <h1>Catatan Keuangan 💸</h1>
     </div>
+    <button class="bell" id="setBtn" aria-label="Sambungan Sheet">⚙️</button>
+    <button class="bell" id="themeBtn" aria-label="Ganti tema">☀️</button>
     <button class="bell" id="sndBtn" aria-label="Suara">🔊</button>
     <button class="bell" id="openRem" aria-label="Pengingat">🔔<i></i></button>
   </header>
 
   <div class="quote">
     <div class="syukur">🤲 Jangan lupa bersyukur hari ini</div>
-    <p>“Cukupilah anak istrimu, maka Allah akan cukupkan rizkimu, dan mudahkan rizki itu datang dari segala arah.”</p>
+    <div id="hadis" role="button" tabindex="0" aria-label="Hadis berikutnya"><b id="hJudul"></b><p id="hIsi"></p><small id="hRiwayat"></small></div>
+    <div class="dots" id="hDots"></div>
   </div>
 
   <!-- Dompet -->
@@ -446,9 +485,9 @@
   const wIcon = nama => ((state.wallets.find(w => w.nama===nama)||{}).ikon) || '👛';
 
   /* ---------- Penghubung ke Apps Script (atau mode demo) ---------- */
-  // TEMPEL LINK /exec ANDA DI ANTARA TANDA KUTIP
-  const API_URL = 'TEMPEL_LINK_EXEC_DI_SINI';
-  const TERSAMBUNG = API_URL.startsWith('https://');
+  const ambil = k => { try { return localStorage.getItem(k) || ''; } catch(e){ return ''; } };
+  const API_URL = ambil('apiUrl'), PIN_SIMPAN = ambil('pin');
+  const TERSAMBUNG = API_URL.startsWith('https://') && !!PIN_SIMPAN;
   const IS_GAS = typeof google !== 'undefined' && google.script && google.script.run;
 
   const DEMO = (() => {
@@ -503,28 +542,22 @@
     };
   })();
 
-  let pinMem = '';
-  function ambilPin(){
-    try { pinMem = pinMem || localStorage.getItem('pin') || ''; } catch(e){}
-    if (!pinMem){
-      pinMem = (prompt(070898) || '').trim();
-      try { localStorage.setItem('pin', pinMem); } catch(e){}
-    }
-    return pinMem;
+  function kirim(url, pin, fn, args){
+    // tanpa header Content-Type supaya tidak diblokir CORS
+    return fetch(url, {method:'POST', body:JSON.stringify({pin, fn, args})})
+      .then(r => r.json(), () => { throw new Error('Link tidak bisa dihubungi. Cek link /exec dan akses "Anyone".'); })
+      .catch(e => { throw e instanceof SyntaxError ? new Error('Balasan bukan data. Cek akses "Anyone" dan deploy New version.') : e; })
+      .then(j => { if (j.ok) return j.data; throw new Error(j.error); });
   }
   function api(fn, ...args){
     if (IS_GAS || !TERSAMBUNG) return new Promise((resolve, reject) => {
       if (IS_GAS) google.script.run.withSuccessHandler(resolve).withFailureHandler(reject)[fn](...args);
       else setTimeout(() => { try { resolve(DEMO[fn](...args)); } catch(e){ reject(e); } }, 250);
     });
-    // tanpa header Content-Type supaya tidak diblokir CORS
-    return fetch(API_URL, {method:'POST', body:JSON.stringify({pin:ambilPin(), fn, args})})
-      .then(r => r.json())
-      .then(j => {
-        if (j.ok) return j.data;
-        if (j.error === 'PIN salah'){ pinMem = ''; try { localStorage.removeItem('pin'); } catch(e){} }
-        throw new Error(j.error);
-      });
+    return kirim(API_URL, PIN_SIMPAN, fn, args).catch(e => {
+      if (e.message === 'PIN salah') bukaSetup('PIN salah, masukkan lagi.');
+      throw e;
+    });
   }
 
   /* ---------- State ---------- */
@@ -1014,7 +1047,65 @@
   $('#addSheet').onkeydown = e => { if (e.key==='Enter') save(); };
   document.onkeydown = e => { if (e.key==='Escape') closeSheets(); };
 
-  if (!IS_GAS && !TERSAMBUNG) $('#demoNote').hidden = false;
+  if (!IS_GAS && !TERSAMBUNG){ $('#demoNote').hidden = false; bukaSetup(); }
+  /* ---------- Sambungan, tema, hadis ---------- */
+  function bukaSetup(pesan){
+    $('#setup').hidden = false; $('#sLink').value = API_URL;
+    $('#sOff').hidden = !API_URL; $('#sMsg').textContent = pesan || '';
+  }
+  $('#setBtn').hidden = IS_GAS;
+  $('#setBtn').onclick = () => $('#setup').hidden ? bukaSetup() : ($('#setup').hidden = true);
+  $('#sSave').onclick = async () => {
+    const url = $('#sLink').value.trim(), pin = $('#sPin').value.trim();
+    const msg = t => $('#sMsg').textContent = t;
+    if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(url))
+      return msg(url.includes('/spreadsheets/') ? 'Itu link Google Sheet. Yang diperlukan link Apps Script berakhiran /exec.' : 'Link harus diawali https://script.google.com/ dan berakhiran /exec');
+    if (pin.length < 6) return msg('PIN minimal 6 karakter');
+    msg('Menghubungkan…'); $('#sSave').disabled = true;
+    try {
+      await kirim(url, pin, 'getData', [new Date().toLocaleDateString('en-CA').slice(0,7)]);
+      localStorage.setItem('apiUrl', url); localStorage.setItem('pin', pin);
+      location.reload();
+    } catch(e){ msg(e.message); $('#sSave').disabled = false; }
+  };
+  $('#sOff').onclick = () => { try { localStorage.removeItem('apiUrl'); localStorage.removeItem('pin'); } catch(e){} location.reload(); };
+
+  function tema(t){
+    document.documentElement.dataset.theme = t;
+    $('#themeBtn').textContent = t==='light' ? '🌙' : '☀️';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t==='light' ? '#F4F6FF' : '#080B1F');
+  }
+  tema(ambil('tema') || 'dark');
+  $('#themeBtn').onclick = () => {
+    const t = document.documentElement.dataset.theme==='light' ? 'dark' : 'light';
+    tema(t); try { localStorage.setItem('tema', t); } catch(e){}
+  };
+
+  const HADIS = [
+    ['Tanggung jawab pemimpin keluarga','“Setiap kalian adalah pemimpin dan setiap kalian akan dimintai pertanggungjawaban atas yang dipimpinnya.”','HR. Bukhari No. 7138 dan Muslim No. 1829'],
+    ['Suami terbaik','“Sebaik-baik kalian adalah yang paling baik terhadap keluarganya.”','HR. Tirmidzi No. 3895'],
+    ['Nafkah keluarga adalah sedekah','“Sesungguhnya nafkah yang engkau berikan kepada keluargamu adalah sedekah.”','HR. Bukhari No. 55 dan Muslim No. 1002'],
+    ['Makan dan pakaian istri','“Berilah dia makan ketika engkau makan dan berilah dia pakaian ketika engkau berpakaian.”','HR. Abu Dawud No. 2142'],
+    ['Rasulullah membantu pekerjaan rumah','Aisyah pernah ditanya tentang apa yang dilakukan Rasulullah di rumah. Beliau menjawab, “Beliau biasa membantu pekerjaan keluarganya. Apabila waktu salat tiba, beliau keluar untuk salat.”','HR. Bukhari No. 676'],
+    ['Larangan menyia-nyiakan harta','“Sesungguhnya Allah membenci tiga perkara: menyebarkan berita yang tidak jelas, banyak bertanya yang tidak bermanfaat, dan menyia-nyiakan harta.”','HR. Bukhari No. 1477'],
+    ['Pedagang jujur dan amanah','“Pedagang yang jujur dan amanah akan bersama para nabi, orang-orang yang benar, dan para syuhada.”','HR. Tirmidzi No. 1209'],
+    ['Jangan menunda utang','“Penundaan pembayaran utang oleh orang yang mampu adalah suatu kezaliman.”','HR. Bukhari No. 2400 dan Muslim No. 1564'],
+    ['Larangan riba','Rasulullah melaknat pemakan riba, pemberi riba, pencatatnya, dan kedua saksinya. Beliau bersabda bahwa mereka semuanya sama.','HR. Muslim No. 1598'],
+    ['Nafkah sesuai kemampuan','“Hendaklah orang yang mampu memberi nafkah menurut kemampuannya. Dan orang yang terbatas rezekinya, hendaklah memberi nafkah dari harta yang diberikan Allah kepadanya.”','QS. At-Talaq: 7 (Al-Qur’an)']
+  ];
+  let hi = 0, hTimer;
+  function hadis(n){
+    hi = (n + HADIS.length) % HADIS.length;
+    const [j,isi,r] = HADIS[hi];
+    $('#hJudul').textContent = j; $('#hIsi').textContent = isi; $('#hRiwayat').textContent = 'Riwayat: ' + r;
+    $('#hDots').innerHTML = HADIS.map((_,i) => `<i class="${i===hi?'on':''}"></i>`).join('');
+    if (!calm()) $('#hadis').animate([{opacity:0,transform:'translateX(24px)'},{opacity:1,transform:'none'}], {duration:450,easing:'ease-out'});
+    clearTimeout(hTimer); hTimer = setTimeout(() => hadis(hi+1), 6000 + isi.length*30);
+  }
+  $('#hadis').onclick = () => hadis(hi+1);
+  $('#hadis').onkeydown = e => { if (e.key==='Enter') hadis(hi+1); };
+  hadis(0);
+
   paintSound();
   $('#sndBtn').onclick = () => {
     soundOn = !soundOn;
