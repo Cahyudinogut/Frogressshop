@@ -507,7 +507,7 @@
   function ambilPin(){
     try { pinMem = pinMem || localStorage.getItem('pin') || ''; } catch(e){}
     if (!pinMem){
-      pinMem = (prompt('070898') || '').trim();
+      pinMem = (prompt(070898) || '').trim();
       try { localStorage.setItem('pin', pinMem); } catch(e){}
     }
     return pinMem;
