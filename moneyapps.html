@@ -300,6 +300,10 @@
   .b-row{display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:12px}
   .b-row div{min-width:0;overflow-wrap:anywhere}.b-row small{display:block;color:var(--muted);margin-top:3px}.b-row>b{white-space:nowrap}
   .bca summary{font-weight:700;cursor:pointer}.bca textarea{width:100%;margin-bottom:8px}.b-hint{font-size:12px;color:var(--muted);line-height:1.5;margin:8px 0}
+
+  .b-saldo{display:grid;grid-template-columns:1fr auto;gap:4px 10px;margin-top:12px;padding-top:10px;border-top:1px solid var(--line);font-size:12px;color:var(--muted)}
+  .b-saldo b{text-align:right;color:var(--ink)}.b-saldo b.out{color:var(--out)}
+  .b-file{display:block;text-align:center;cursor:pointer;width:100%}
 </style>
 </head>
 <body>
@@ -395,9 +399,14 @@
     <section class="card bca">
       <div class="b-month"><button type="button" id="bPrev" aria-label="Bulan sebelumnya">‹</button><b id="bBulan"></b><button type="button" id="bNext" aria-label="Bulan berikutnya">›</button></div>
       <div class="b-sum"><div>Masuk (CR)<b id="bIn" class="in"></b></div><div>Keluar (DB)<b id="bOut" class="out"></b></div><div>Selisih<b id="bNet"></b></div></div>
+      <div class="b-saldo" id="bSaldo"></div>
     </section>
     <section class="card bca"><div class="cal" id="bCal"></div></section>
     <section class="card bca"><h2 id="bJudul">Mutasi</h2><div id="bList"></div></section>
+    <section class="card bca">
+      <label class="btn primary b-file">📥 Impor file Excel mutasi<input type="file" id="bFile" accept=".xlsx,.xls" hidden></label>
+      <p class="b-hint" id="bImp" aria-live="polite">Data bulan yang ada di file akan menggantikan data bulan itu di sheet.</p>
+    </section>
     <details class="card bca"><summary>＋ Tempel / catat mutasi</summary>
       <p class="b-hint">Satu baris satu mutasi: tanggal, keterangan, nominal, lalu CR atau DB.<br>Contoh: 31/12 TRANSAKSI DEBIT JNE 26.000 DB</p>
       <textarea class="inp" id="bText" rows="5"></textarea>
@@ -1080,8 +1089,9 @@
 
   if (!IS_GAS && !TERSAMBUNG){ $('#demoNote').hidden = false; bukaSetup(); }
   /* ---------- Tab ATM BCA ---------- */
-  let bRows = null, bBulan = new Date().toLocaleDateString('en-CA').slice(0,7), bHari = '', halaman = 0;
-  DEMO.getBca = () => [];
+  let bInfo = {awal:0, bank:null}, bRows = null, bBulan = new Date().toLocaleDateString('en-CA').slice(0,7), bHari = '', halaman = 0;
+  DEMO.getBca = () => ({rows:[], awal:0, bank:null});
+  DEMO.importBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
   DEMO.addBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
   function renderBca(){
     const [y,m] = bBulan.split('-').map(Number);
@@ -1090,6 +1100,13 @@
     const masuk = total(rows,'CR'), keluar = total(rows,'DB');
     $('#bBulan').textContent = new Date(y,m-1,1).toLocaleDateString('id-ID',{month:'long',year:'numeric'});
     $('#bIn').textContent = rupiah(masuk); $('#bOut').textContent = rupiah(keluar); $('#bNet').textContent = rupiahS(masuk-keluar);
+    const uang = n => (n<0?'-':'') + 'Rp ' + Math.abs(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+    const semua = bRows || [], akhirBulan = semua.filter(r => r.tanggal.slice(0,7) <= bBulan).pop();
+    const terakhir = semua[semua.length-1];
+    let ringkas = `<span>Saldo akhir bulan</span><b>${uang(akhirBulan ? akhirBulan.saldo : bInfo.awal)}</b>`;
+    if (bInfo.bank!==null && terakhir && terakhir.tanggal.startsWith(bBulan))
+      ringkas += `<span>Menurut bank</span><b>${uang(bInfo.bank)}</b><span>Selisih</span><b class="out">${uang(terakhir.saldo-bInfo.bank)}</b>`;
+    $('#bSaldo').innerHTML = bRows ? ringkas : '';
     const singkat = n => n>=1e6 ? +(n/1e6).toFixed(1)+'jt' : Math.round(n/1e3)+'rb';
     let h = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small class="b-dow">${d}</small>`).join('') + '<span></span>'.repeat(new Date(y,m-1,1).getDay());
     for (let d=1; d<=new Date(y,m,0).getDate(); d++){
@@ -1098,14 +1115,14 @@
       h += `<button type="button" class="day-c ${i?'has-in':''} ${o?'has-out':''} ${tgl===bHari?'sel':''}" data-t="${tgl}"><b>${d}</b>${i?`<small class="in">${singkat(i)}</small>`:''}${o?`<small class="out">${singkat(o)}</small>`:''}</button>`;
     }
     $('#bCal').innerHTML = h;
-    const list = rows.filter(r => !bHari || r.tanggal===bHari).sort((a,b) => b.tanggal.localeCompare(a.tanggal));
+    const list = rows.filter(r => !bHari || r.tanggal===bHari).reverse();
     $('#bJudul').textContent = bHari ? 'Mutasi ' + bHari.split('-').reverse().join('/') : 'Semua mutasi bulan ini';
     $('#bList').innerHTML = bRows===null ? '<p class="b-hint">Memuat…</p>' : list.map(r =>
-      `<div class="b-row"><div><span>${esc(r.ket)}</span><small>${r.tanggal.split('-').reverse().join('/')} · ${r.jenis}</small></div><b class="${r.jenis==='CR'?'in':'out'}">${r.jenis==='CR'?'+':'-'}${rupiah(r.nominal)}</b></div>`).join('') || '<p class="b-hint">Belum ada mutasi.</p>';
+      `<div class="b-row"><div><span>${esc(r.ket)}</span><small>${r.tanggal.split('-').reverse().join('/')} · ${r.jenis} · ${esc(r.kategori)} · Saldo ${uang(r.saldo)}</small></div><b class="${r.jenis==='CR'?'in':'out'}">${r.jenis==='CR'?'+':'-'}${rupiah(r.nominal)}</b></div>`).join('') || '<p class="b-hint">Belum ada mutasi.</p>';
   }
   async function muatBca(){
     renderBca();
-    try { bRows = await api('getBca'); }
+    try { bInfo = await api('getBca'); bRows = bInfo.rows; }
     catch(e){ bRows = []; toast('Gagal memuat mutasi: ' + e.message); }
     renderBca();
   }
@@ -1135,6 +1152,48 @@
   $('#bPrev').onclick = () => geserBulan(-1);
   $('#bNext').onclick = () => geserBulan(1);
   $('#bCal').onclick = e => { const b = e.target.closest('[data-t]'); if (b){ bHari = bHari===b.dataset.t ? '' : b.dataset.t; renderBca(); } };
+  function muatPustaka(){
+    return window.XLSX ? Promise.resolve() : new Promise((ok,gagal) => {
+      const t = document.createElement('script');
+      t.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+      t.onload = ok; t.onerror = () => gagal(new Error('Pembaca Excel gagal dimuat'));
+      document.head.appendChild(t);
+    });
+  }
+  function bacaExcel(wb){
+    const tabel = n => XLSX.utils.sheet_to_json(wb.Sheets[n], {header:1, defval:''});
+    const nama = wb.SheetNames.find(n => ['Tanggal','Jenis','Dompet','Nominal','Catatan'].every(k => (tabel(n)[0]||[]).includes(k)));
+    if (!nama) throw new Error('Kolom Tanggal, Jenis, Dompet, Nominal, Catatan tidak ditemukan');
+    const [kepala, ...isi] = tabel(nama), k = n => kepala.indexOf(n);
+    const tgl = v => {
+      const p = n => String(n).padStart(2,'0');
+      if (typeof v==='number'){ const d = XLSX.SSF.parse_date_code(v); return `${d.y}-${p(d.m)}-${p(d.d)}`; }
+      const a = String(v).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      return a ? `${a[3]}-${p(a[2])}-${p(a[1])}` : '';
+    };
+    const terisi = isi.filter(r => r[k('Nominal')] !== '' || r[k('Tanggal')] !== '');
+    const rows = terisi.map(r => ({tanggal:tgl(r[k('Tanggal')]), tipe:r[k('Jenis')], kategori:r[k('Kategori')], dompet:r[k('Dompet')],
+      nominal:Number(r[k('Nominal')]), ket:String(r[k('Catatan')]), ke:r[k('Ke Dompet')]||''}));
+    const rusak = rows.findIndex(r => !r.tanggal || !(r.nominal>0));
+    if (rusak >= 0) throw new Error('Tanggal atau nominal tidak terbaca, cek baris data ke-' + (rusak+1));
+    const info = wb.SheetNames.includes('Ringkasan') ? tabel('Ringkasan') : [];
+    const nilai = re => { const x = info.find(r => re.test(r[0])); return x && typeof x[1]==='number' ? x[1] : null; };
+    return {rows, awal:nilai(/^saldo awal/i), bank:nilai(/menurut/i)};
+  }
+  $('#bFile').onchange = async e => {
+    const file = e.target.files[0]; if (!file) return;
+    const msg = t => $('#bImp').textContent = t;
+    msg('Membaca file…');
+    try {
+      await muatPustaka();
+      const data = bacaExcel(XLSX.read(await file.arrayBuffer()));
+      msg(`Menyimpan ${data.rows.length} transaksi…`);
+      const h = await api('importBca', data);
+      if (data.rows.length) bBulan = data.rows[data.rows.length-1].tanggal.slice(0,7);
+      bHari = ''; msg(h.tambah + ' transaksi masuk ke sheet "atm bca"'); sfx('income'); muatBca();
+    } catch(err){ msg('Gagal: ' + err.message); sfx('error'); }
+    e.target.value = '';
+  };
   function bacaBaris(line){
     const a = line.trim().match(/^(\d{1,2})[\/-](\d{1,2})(?:[\/-](\d{4}))?\s+(.+?)\s+(?:Rp\s*)?(\d[\d.,]*)\s*(CR|DB)?$/i);
     if (!a) return null;
