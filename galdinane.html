@@ -1,0 +1,722 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#092b4c">
+<title>Gal Dinane — Catatan Keuangan</title>
+<style>
+:root{
+  --navy:#092b4c;--navy2:#123d61;--teal:#008f83;
+  --mint:#35c995;--bg:#f3f7f8;--white:#fff;
+  --text:#203344;--muted:#788995;--line:#e5ecef;
+  --red:#dc5c63;--green:#159b70;--shadow:0 8px 28px #092b4c0d;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.app{max-width:1180px;margin:auto;padding:20px}
+.topbar{display:flex;align-items:center;justify-content:space-between;
+  gap:14px;margin-bottom:22px}
+.brand{display:flex;align-items:center;gap:12px}
+.logo{width:44px;height:44px;border-radius:14px;background:var(--navy);
+  color:white;display:grid;place-items:center;font-size:22px}
+.brand h1{font-size:20px;margin:0;color:var(--navy)}
+.brand small{color:var(--muted)}
+.top-actions{display:flex;gap:8px}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:650}
+.btn-primary{background:var(--teal);color:white}
+.btn-dark{background:var(--navy);color:white}
+.btn-light{background:#eaf2f4;color:var(--navy)}
+.btn-danger{background:#fff0f0;color:var(--red)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.connection{display:flex;align-items:center;gap:8px;font-size:12px;
+  color:var(--muted);margin-bottom:16px}
+.dot{width:8px;height:8px;border-radius:50%;background:#e2a33a}
+.dot.ok{background:var(--green)}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);gap:20px}
+.sidebar,.panel,.card{background:white;border:1px solid var(--line);
+  border-radius:17px;box-shadow:var(--shadow)}
+.sidebar{padding:12px;height:max-content;position:sticky;top:12px}
+.nav{display:flex;flex-direction:column;gap:5px}
+.nav button{border:0;background:transparent;text-align:left;padding:12px;
+  border-radius:10px;color:#627583;font-weight:600}
+.nav button.active{background:#e9f6f4;color:var(--teal)}
+.content{min-width:0}
+.page{display:none}.page.active{display:block}
+.page-title{display:flex;justify-content:space-between;align-items:center;
+  gap:12px;margin:0 0 16px}
+.page-title h2{margin:0;font-size:21px;color:var(--navy)}
+.muted{color:var(--muted);font-size:13px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.card{padding:17px;min-width:0}
+.card .label{font-size:12px;color:var(--muted)}
+.card .value{font-size:clamp(18px,2.5vw,25px);font-weight:800;
+  margin-top:9px;overflow-wrap:anywhere}
+.balance-card{background:linear-gradient(130deg,var(--navy),#14516b);
+  color:white;border:0}
+.balance-card .label{color:#c2d6e0}
+.balance-card .value{font-size:clamp(23px,3vw,31px)}
+.positive{color:var(--green)}.negative{color:var(--red)}
+.section{margin-top:18px}
+.panel{padding:18px;margin-bottom:16px}
+.panel h3{font-size:15px;margin:0 0 14px;color:var(--navy)}
+.wallet-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.wallet{padding:13px;border:1px solid var(--line);border-radius:13px;
+  background:#fff;min-width:0}
+.wallet .icon{font-size:21px}
+.wallet b{display:block;margin:7px 0 4px;font-size:13px}
+.wallet strong{font-size:15px;overflow-wrap:anywhere}
+.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.toolbar select,.toolbar input,.field input,.field select,.field textarea{
+  width:100%;border:1px solid #dce5e9;border-radius:10px;padding:11px;
+  background:white;color:var(--text);min-width:0}
+.toolbar select{width:auto;max-width:100%}
+.table-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);
+  white-space:nowrap}
+th{color:var(--muted);font-weight:650;background:#fafcfc}
+.amount-in{color:var(--green);font-weight:700}
+.amount-out{color:var(--red);font-weight:700}
+.pill{display:inline-block;border-radius:20px;padding:5px 9px;
+  font-size:11px;background:#edf5f5;color:var(--teal)}
+.calendar-head{display:flex;justify-content:space-between;align-items:center;
+  gap:8px;margin-bottom:12px}
+.calendar{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px}
+.dayname{text-align:center;color:var(--muted);font-size:11px;padding:7px 0}
+.day{min-height:75px;border:1px solid var(--line);border-radius:9px;
+  padding:7px;background:#fff;text-align:left;color:var(--text);min-width:0}
+.day.other{opacity:.35}.day.today{border:2px solid var(--teal)}
+.day.selected{background:#e9f6f4;border-color:var(--teal)}
+.day small{display:block;font-size:10px;margin-top:5px;overflow:hidden}
+.day .in{color:var(--green)}.day .out{color:var(--red)}
+.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field label{font-size:12px;color:var(--muted);font-weight:650}
+.field.full{grid-column:1/-1}
+.modal{position:fixed;inset:0;background:#071d31a6;display:none;
+  align-items:center;justify-content:center;padding:15px;z-index:20}
+.modal.show{display:flex}
+.modal-box{background:white;border-radius:17px;padding:20px;width:min(520px,100%);
+  max-height:90vh;overflow:auto}
+.modal-head{display:flex;justify-content:space-between;align-items:center;
+  margin-bottom:18px}
+.modal-head h3{margin:0;color:var(--navy)}
+.close{border:0;background:#edf2f4;border-radius:9px;padding:8px 11px}
+.notice{padding:12px;border-radius:11px;background:#eef7f6;color:#286c65;
+  font-size:12px;line-height:1.6}
+.empty{text-align:center;padding:25px;color:var(--muted);font-size:13px}
+.bottom-nav{display:none}
+.loading{opacity:.6;pointer-events:none}
+@media(max-width:760px){
+  .app{padding:13px 12px 85px}
+  .layout{display:block}
+  .sidebar{display:none}
+  .topbar{margin-bottom:15px}
+  .brand h1{font-size:18px}
+  .top-actions .btn{padding:9px 10px;font-size:12px}
+  .cards{grid-template-columns:1fr 1fr;gap:9px}
+  .cards .balance-card{grid-column:1/-1}
+  .card{padding:13px}
+  .wallet-grid{grid-template-columns:1fr 1fr}
+  .panel{padding:14px}
+  .page-title h2{font-size:19px}
+  .bottom-nav{display:grid;grid-template-columns:repeat(5,1fr);
+    position:fixed;bottom:0;left:0;right:0;background:white;
+    border-top:1px solid var(--line);padding:7px 3px;
+    padding-bottom:max(7px,env(safe-area-inset-bottom));z-index:10}
+  .bottom-nav button{border:0;background:white;color:var(--muted);
+    font-size:10px;padding:6px 1px}
+  .bottom-nav button.active{color:var(--teal);font-weight:800}
+  .bottom-nav span{display:block;font-size:19px;margin-bottom:3px}
+  .day{min-height:60px;padding:5px 3px;font-size:12px}
+  .day small{font-size:8px}
+  .form-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .toolbar select{flex:1}
+}
+@media(max-width:380px){
+  .wallet-grid{grid-template-columns:1fr 1fr}
+  .cards{grid-template-columns:1fr 1fr}
+  .day{min-height:53px}
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">💰</div>
+      <div><h1>Gal Dinane</h1><small>Catatan keuangan pribadi</small></div>
+    </div>
+    <div class="top-actions">
+      <button class="btn btn-light" onclick="openConnection()">⚙️</button>
+      <button class="btn btn-primary" onclick="openTransaction()">＋ Catat</button>
+    </div>
+  </header>
+
+  <div class="connection">
+    <span class="dot" id="connectionDot"></span>
+    <span id="connectionText">Belum terhubung ke Google Sheets</span>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <nav class="nav" id="sideNav">
+        <button class="active" data-page="dashboard">🏠 Ringkasan</button>
+        <button data-page="transactions">🧾 Transaksi</button>
+        <button data-page="calendar">📅 Kalender</button>
+        <button data-page="ledgers">🏦 Mutasi Bank</button>
+        <button data-page="reconcile">⚖️ Rekonsiliasi</button>
+      </nav>
+      <div class="notice" style="margin-top:15px">
+        🤲 Jangan lupa bersyukur hari ini.
+      </div>
+    </aside>
+
+    <main class="content">
+      <section class="page active" id="page-dashboard">
+        <div class="page-title"><div><h2>Ringkasan</h2>
+          <div class="muted" id="todayLabel"></div></div>
+        </div>
+        <div class="cards">
+          <div class="card balance-card">
+            <div class="label">Total saldo seluruh dompet</div>
+            <div class="value" id="totalBalance">Rp 0</div>
+          </div>
+          <div class="card"><div class="label">Pemasukan bulan ini</div>
+            <div class="value positive" id="totalIncome">Rp 0</div></div>
+          <div class="card"><div class="label">Pengeluaran bulan ini</div>
+            <div class="value negative" id="totalExpense">Rp 0</div></div>
+        </div>
+        <div class="section panel">
+          <h3>Saldo per dompet</h3>
+          <div class="wallet-grid" id="walletGrid"></div>
+        </div>
+        <div class="panel">
+          <div class="page-title"><h3>Transaksi terbaru</h3>
+            <button class="btn btn-light" onclick="showPage('transactions')">Lihat semua</button>
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Dompet</th><th>Masuk</th><th>Keluar</th></tr></thead>
+            <tbody id="recentRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-transactions">
+        <div class="page-title"><div><h2>Transaksi</h2>
+          <div class="muted">Catat pemasukan, pengeluaran, dan transfer.</div></div>
+          <button class="btn btn-primary" onclick="openTransaction()">＋ Tambah</button>
+        </div>
+        <div class="panel">
+          <div class="toolbar" style="margin-bottom:12px">
+            <select id="transactionFilter" onchange="renderTransactions()">
+              <option value="Semua">Semua transaksi</option>
+              <option value="Pemasukan">Pemasukan</option>
+              <option value="Pengeluaran">Pengeluaran</option>
+              <option value="Transfer">Transfer</option>
+            </select>
+            <select id="walletFilter" onchange="renderTransactions()">
+              <option value="">Semua dompet</option>
+            </select>
+            <input type="month" id="monthFilter" onchange="renderTransactions()">
+          </div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Dompet</th><th>Nominal</th><th>Catatan</th><th></th></tr></thead>
+            <tbody id="transactionRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-calendar">
+        <div class="page-title"><div><h2>Kalender Harian</h2>
+          <div class="muted">Pilih tanggal untuk melihat mutasi.</div></div></div>
+        <div class="panel">
+          <div class="toolbar" style="margin-bottom:12px">
+            <select id="calendarWallet" onchange="renderCalendar()">
+              <option value="">Semua dompet</option>
+            </select>
+          </div>
+          <div class="calendar-head">
+            <button class="btn btn-light" onclick="changeMonth(-1)">‹</button>
+            <b id="calendarTitle"></b>
+            <button class="btn btn-light" onclick="changeMonth(1)">›</button>
+          </div>
+          <div class="calendar" id="calendarGrid"></div>
+        </div>
+        <div class="panel">
+          <h3 id="selectedDateTitle">Transaksi tanggal terpilih</h3>
+          <div id="dailyTransactions" class="empty">Pilih tanggal pada kalender.</div>
+        </div>
+      </section>
+
+      <section class="page" id="page-ledgers">
+        <div class="page-title"><div><h2>Mutasi Bank</h2>
+          <div class="muted">Catatan rekening BCA dan Jago Syariah.</div></div></div>
+        <div class="panel">
+          <div class="toolbar">
+            <select id="ledgerWallet" onchange="loadLedger()">
+              <option value="ATM BCA">ATM BCA</option>
+              <option value="ATM Jago Syariah">ATM Jago Syariah</option>
+            </select>
+            <button class="btn btn-primary" onclick="openLedgerEntry()">＋ Catat mutasi</button>
+          </div>
+          <div class="cards section">
+            <div class="card"><div class="label">Saldo awal</div><div class="value" id="ledgerOpening">Rp 0</div></div>
+            <div class="card"><div class="label">Kredit / masuk</div><div class="value positive" id="ledgerCredit">Rp 0</div></div>
+            <div class="card"><div class="label">Debit / keluar</div><div class="value negative" id="ledgerDebit">Rp 0</div></div>
+          </div>
+          <div class="section table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kredit</th><th>Debit</th><th>Saldo</th></tr></thead>
+            <tbody id="ledgerRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+
+      <section class="page" id="page-reconcile">
+        <div class="page-title"><div><h2>Rekonsiliasi</h2>
+          <div class="muted">Bandingkan saldo catatan dengan saldo aktual bank.</div></div></div>
+        <div class="panel">
+          <div class="form-grid">
+            <div class="field"><label>Rekening</label>
+              <select id="reconcileWallet">
+                <option>ATM BCA</option><option>ATM Jago Syariah</option>
+              </select></div>
+            <div class="field"><label>Tanggal pemeriksaan</label>
+              <input type="date" id="reconcileDate"></div>
+            <div class="field"><label>Saldo menurut catatan</label>
+              <input id="bookBalance" readonly value="Rp 0"></div>
+            <div class="field"><label>Saldo aktual bank</label>
+              <input type="number" id="actualBalance" placeholder="Masukkan saldo aktual"></div>
+            <div class="field full"><label>Catatan selisih (opsional)</label>
+              <textarea id="reconcileNote" rows="2"></textarea></div>
+          </div>
+          <div class="notice section" id="differenceBox">Saldo aktual dibandingkan dengan saldo pembukuan. Rekonsiliasi tidak mengubah transaksi atau saldo hitungan.</div>
+          <button class="btn btn-primary section" onclick="saveReconciliation()">Simpan rekonsiliasi</button>
+          <div class="section table-wrap"><table>
+            <thead><tr><th>Tanggal</th><th>Rekening</th><th>Saldo catatan</th><th>Saldo aktual</th><th>Selisih</th></tr></thead>
+            <tbody id="reconcileRows"></tbody>
+          </table></div>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<nav class="bottom-nav" id="bottomNav">
+  <button class="active" data-page="dashboard"><span>🏠</span>Ringkasan</button>
+  <button data-page="transactions"><span>🧾</span>Transaksi</button>
+  <button data-page="calendar"><span>📅</span>Kalender</button>
+  <button data-page="ledgers"><span>🏦</span>Mutasi</button>
+  <button data-page="reconcile"><span>⚖️</span>Cek saldo</button>
+</nav>
+
+<!-- Koneksi -->
+<div class="modal" id="connectionModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Hubungkan Google Sheets</h3>
+      <button class="close" onclick="closeModal('connectionModal')">✕</button></div>
+    <div class="field"><label>URL Apps Script Web App (/exec)</label>
+      <input id="apiUrl" placeholder="https://script.google.com/macros/s/.../exec"></div>
+    <div class="field section"><label>PIN akses</label>
+      <input id="apiPin" type="password" placeholder="Masukkan PIN"></div>
+    <div class="notice section">URL dan PIN digunakan untuk menghubungkan aplikasi ke backend Gal Dinane.</div>
+    <button class="btn btn-primary section" style="width:100%" onclick="connect()">Hubungkan</button>
+    <button class="btn btn-light section" style="width:100%" onclick="disconnect()">Putuskan sambungan</button>
+  </div>
+</div>
+
+<!-- Form transaksi -->
+<div class="modal" id="transactionModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3 id="transactionModalTitle">Catat transaksi</h3>
+      <button class="close" onclick="closeModal('transactionModal')">✕</button></div>
+    <input type="hidden" id="editId">
+    <div class="form-grid">
+      <div class="field"><label>Jenis transaksi</label>
+        <select id="txType" onchange="updateTransactionForm()">
+          <option>Pengeluaran</option><option>Pemasukan</option><option>Transfer</option>
+        </select></div>
+      <div class="field"><label>Tanggal</label><input type="date" id="txDate"></div>
+      <div class="field" id="categoryField"><label>Kategori</label>
+        <select id="txCategory">
+          <option>Makanan</option><option>Transportasi</option><option>Belanja</option>
+          <option>Tagihan</option><option>Rumah tangga</option><option>Pendidikan</option>
+          <option>Kesehatan</option><option>Bisnis Frogress</option><option>Gaji</option>
+          <option>Penjualan</option><option>Lainnya</option>
+        </select></div>
+      <div class="field"><label>Nominal (Rp)</label>
+        <input type="number" id="txAmount" min="1" placeholder="0"></div>
+      <div class="field"><label>Dompet asal</label>
+        <select id="txWallet"></select></div>
+      <div class="field" id="toWalletField"><label>Ke dompet</label>
+        <select id="txToWallet"></select></div>
+      <div class="field full"><label>Catatan</label>
+        <textarea id="txNote" rows="2" placeholder="Keterangan transaksi"></textarea></div>
+    </div>
+    <div class="notice section">Transfer hanya memindahkan uang antar dompet milik sendiri. Transfer tidak dihitung sebagai pemasukan atau pengeluaran.</div>
+    <button class="btn btn-primary section" style="width:100%" onclick="saveTransaction()">Simpan transaksi</button>
+  </div>
+</div>
+
+<!-- Form mutasi -->
+<div class="modal" id="ledgerModal">
+  <div class="modal-box">
+    <div class="modal-head"><h3>Catat mutasi rekening</h3>
+      <button class="close" onclick="closeModal('ledgerModal')">✕</button></div>
+    <div class="form-grid">
+      <div class="field"><label>Tanggal</label><input type="date" id="ledgerDate"></div>
+      <div class="field"><label>Arah mutasi</label>
+        <select id="ledgerDirection"><option value="CR">Kredit / Masuk</option><option value="DB">Debit / Keluar</option></select></div>
+      <div class="field"><label>Nominal (Rp)</label><input type="number" id="ledgerAmount" min="1"></div>
+      <div class="field"><label>Keterangan</label><input id="ledgerDescription"></div>
+    </div>
+    <button class="btn btn-primary section" style="width:100%" onclick="saveLedger()">Simpan mutasi</button>
+  </div>
+</div>
+
+<script>
+/* =========================================================
+   GAL DINANE FRONTEND
+   Spreadsheet ID dikelola oleh Code.gs, bukan ditaruh di HTML.
+   API backend yang dibutuhkan:
+   init, saveTransaction, deleteTransaction, saveLedger,
+   getLedger, saveReconciliation
+========================================================= */
+const state = {
+  url:"", pin:"", connected:false,
+  wallets:[], transactions:[], ledgers:[], reconciliations:[],
+  categories:[], calendarDate:new Date(), selectedDate:null
+};
+const $ = id => document.getElementById(id);
+const rupiah = n => new Intl.NumberFormat("id-ID",{
+  style:"currency",currency:"IDR",maximumFractionDigits:0
+}).format(Number(n)||0);
+const today = () => {
+  const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
+};
+const escapeHtml = s => String(s??"").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
+const walletDefaults = [
+  {name:"Tunai",icon:"💵",balance:0},
+  {name:"ATM BCA",icon:"🏧",balance:0},
+  {name:"ATM Jago Syariah",icon:"🤲",balance:0},
+  {name:"E-Wallet",icon:"📱",balance:0}
+];
+
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  $("page-"+name).classList.add("active");
+  document.querySelectorAll("[data-page]").forEach(b=>
+    b.classList.toggle("active",b.dataset.page===name));
+  if(name==="calendar")renderCalendar();
+  if(name==="ledgers")loadLedger();
+  if(name==="reconcile")renderReconciliations();
+}
+document.querySelectorAll("[data-page]").forEach(b=>
+  b.addEventListener("click",()=>showPage(b.dataset.page)));
+
+function openModal(id){$(id).classList.add("show")}
+function closeModal(id){$(id).classList.remove("show")}
+function openConnection(){
+  $("apiUrl").value=state.url;$("apiPin").value=state.pin;
+  openModal("connectionModal");
+}
+function setConnection(ok,msg){
+  state.connected=ok;
+  $("connectionDot").classList.toggle("ok",ok);
+  $("connectionText").textContent=msg;
+}
+function connect(){
+  const url=$("apiUrl").value.trim(),pin=$("apiPin").value.trim();
+  if(!url.endsWith("/exec"))return alert("URL harus diakhiri /exec.");
+  if(!pin)return alert("PIN belum diisi.");
+  state.url=url;state.pin=pin;
+  localStorage.setItem("galdinane_url",url);
+  localStorage.setItem("galdinane_pin",pin);
+  closeModal("connectionModal");
+  initializeApp();
+}
+function disconnect(){
+  localStorage.removeItem("galdinane_url");
+  localStorage.removeItem("galdinane_pin");
+  state.url="";state.pin="";
+  setConnection(false,"Belum terhubung ke Google Sheets");
+  closeModal("connectionModal");
+}
+
+/* Request POST ke Apps Script.
+   Backend Code.gs harus membaca JSON dari e.postData.contents. */
+async function api(action,data={}){
+  if(!state.url||!state.pin)throw new Error("Aplikasi belum terhubung.");
+  const response=await fetch(state.url,{
+    method:"POST",
+    redirect:"follow",
+    headers:{"Content-Type":"text/plain;charset=utf-8"},
+    body:JSON.stringify({action,pin:state.pin,data})
+  });
+  if(!response.ok)throw new Error("Koneksi server gagal: "+response.status);
+  const result=await response.json();
+  if(!result.ok)throw new Error(result.message||"Permintaan gagal.");
+  return result.data;
+}
+async function initializeApp(){
+  setConnection(false,"Menghubungkan ke Google Sheets...");
+  document.body.classList.add("loading");
+  try{
+    const data=await api("init");
+    state.wallets=data.wallets||walletDefaults;
+    state.transactions=data.transactions||[];
+    state.categories=data.categories||[];
+    state.reconciliations=data.reconciliations||[];
+    setConnection(true,"Terhubung ke Google Sheets");
+    renderAll();
+  }catch(err){
+    setConnection(false,"Gagal terhubung: "+err.message);
+    alert("Tidak dapat memuat data Gal Dinane.\n"+err.message);
+  }finally{document.body.classList.remove("loading")}
+}
+function renderAll(){
+  renderWallets();renderDashboard();renderTransactions();
+  renderCalendar();renderReconciliations();fillWalletOptions();
+}
+function getWalletBalance(name){
+  const w=state.wallets.find(x=>x.name===name);
+  return Number(w?.balance)||0;
+}
+function renderWallets(){
+  $("walletGrid").innerHTML=state.wallets.map(w=>`
+    <div class="wallet"><div class="icon">${escapeHtml(w.icon||"💰")}</div>
+    <b>${escapeHtml(w.name)}</b><strong>${rupiah(w.balance)}</strong></div>
+  `).join("")||'<div class="empty">Belum ada dompet.</div>';
+}
+function renderDashboard(){
+  const month=today().slice(0,7);
+  const tx=state.transactions.filter(t=>(t.date||"").slice(0,7)===month);
+  const income=tx.filter(t=>t.type==="Pemasukan").reduce((s,t)=>s+Number(t.amount||0),0);
+  const expense=tx.filter(t=>t.type==="Pengeluaran").reduce((s,t)=>s+Number(t.amount||0),0);
+  const total=state.wallets.reduce((s,w)=>s+Number(w.balance||0),0);
+  $("totalBalance").textContent=rupiah(total);
+  $("totalIncome").textContent=rupiah(income);
+  $("totalExpense").textContent=rupiah(expense);
+  $("todayLabel").textContent=new Date().toLocaleDateString("id-ID",{
+    weekday:"long",day:"numeric",month:"long",year:"numeric"
+  });
+  const rows=[...state.transactions].sort((a,b)=>(b.date||"").localeCompare(a.date||"")).slice(0,8);
+  $("recentRows").innerHTML=rows.map(t=>`
+    <tr><td>${escapeHtml(t.date)}</td><td>${escapeHtml(t.note||t.category||t.type)}</td>
+    <td>${escapeHtml(t.wallet||"")}</td>
+    <td class="amount-in">${t.type==="Pemasukan"?rupiah(t.amount):"—"}</td>
+    <td class="amount-out">${t.type==="Pengeluaran"?rupiah(t.amount):"—"}</td></tr>
+  `).join("")||'<tr><td colspan="5" class="empty">Belum ada transaksi.</td></tr>';
+}
+function fillWalletOptions(){
+  const opts=state.wallets.map(w=>`<option value="${escapeHtml(w.name)}">${escapeHtml(w.name)}</option>`).join("");
+  ["txWallet","txToWallet","walletFilter","calendarWallet"].forEach(id=>{
+    const el=$(id),old=el.value;
+    el.innerHTML=(id==="walletFilter"||id==="calendarWallet"?'<option value="">Semua dompet</option>':"")+opts;
+    if([...el.options].some(o=>o.value===old))el.value=old;
+  });
+}
+function renderTransactions(){
+  const type=$("transactionFilter").value;
+  const wallet=$("walletFilter").value;
+  const month=$("monthFilter").value;
+  let rows=[...state.transactions].filter(t=>
+    (type==="Semua"||t.type===type)&&
+    (!wallet||t.wallet===wallet||t.toWallet===wallet)&&
+    (!month||(t.date||"").startsWith(month))
+  ).sort((a,b)=>(b.date||"").localeCompare(a.date||""));
+  $("transactionRows").innerHTML=rows.map(t=>`
+    <tr><td>${escapeHtml(t.date)}</td><td><span class="pill">${escapeHtml(t.type)}</span></td>
+    <td>${escapeHtml(t.category||"Transfer")}</td><td>${escapeHtml(t.wallet||"")}
+    ${t.toWallet?" → "+escapeHtml(t.toWallet):""}</td>
+    <td class="${t.type==="Pemasukan"?"amount-in":t.type==="Pengeluaran"?"amount-out":""}">${rupiah(t.amount)}</td>
+    <td>${escapeHtml(t.note||"")}</td><td><button class="btn btn-danger" onclick="deleteTransaction('${escapeHtml(t.id)}')">Hapus</button></td></tr>
+  `).join("")||'<tr><td colspan="7" class="empty">Tidak ada transaksi.</td></tr>';
+}
+function openTransaction(t=null){
+  $("editId").value=t?.id||"";
+  $("transactionModalTitle").textContent=t?"Ubah transaksi":"Catat transaksi";
+  $("txType").value=t?.type||"Pengeluaran";
+  $("txDate").value=t?.date||today();
+  $("txAmount").value=t?.amount||"";
+  $("txCategory").value=t?.category||"Makanan";
+  $("txWallet").value=t?.wallet||state.wallets[0]?.name||"";
+  $("txToWallet").value=t?.toWallet||state.wallets[1]?.name||"";
+  $("txNote").value=t?.note||"";
+  updateTransactionForm();openModal("transactionModal");
+}
+function updateTransactionForm(){
+  const transfer=$("txType").value==="Transfer";
+  $("categoryField").style.display=transfer?"none":"flex";
+  $("toWalletField").style.display=transfer?"flex":"none";
+}
+async function saveTransaction(){
+  const type=$("txType").value,amount=Number($("txAmount").value);
+  const wallet=$("txWallet").value,toWallet=$("txToWallet").value;
+  if(!amount||amount<=0)return alert("Nominal harus lebih dari nol.");
+  if(type==="Transfer"&&wallet===toWallet)return alert("Dompet asal dan tujuan harus berbeda.");
+  const payload={
+    id:$("editId").value||null,type,date:$("txDate").value,
+    category:type==="Transfer"?"Transfer":$("txCategory").value,
+    amount,wallet,toWallet:type==="Transfer"?toWallet:"",
+    note:$("txNote").value.trim()
+  };
+  try{
+    await api("saveTransaction",payload);
+    closeModal("transactionModal");await initializeApp();
+  }catch(e){alert(e.message)}
+}
+async function deleteTransaction(id){
+  if(!confirm("Hapus transaksi ini?"))return;
+  try{await api("deleteTransaction",{id});await initializeApp()}
+  catch(e){alert(e.message)}
+}
+
+/* Kalender dengan filter dompet */
+function changeMonth(n){
+  state.calendarDate.setMonth(state.calendarDate.getMonth()+n);
+  renderCalendar();
+}
+function dateKey(y,m,d){
+  return `${y}-${String(m+1).padStart(2,"0")}-${String(d).padStart(2,"0")}`;
+}
+function renderCalendar(){
+  const base=state.calendarDate,y=base.getFullYear(),m=base.getMonth();
+  $("calendarTitle").textContent=base.toLocaleDateString("id-ID",{month:"long",year:"numeric"});
+  const first=new Date(y,m,1),start=(first.getDay()+6)%7;
+  const days=new Date(y,m+1,0).getDate();
+  const prevDays=new Date(y,m,0).getDate();
+  let html=["Sen","Sel","Rab","Kam","Jum","Sab","Min"].map(x=>`<div class="dayname">${x}</div>`).join("");
+  const filter=$("calendarWallet").value;
+  for(let i=0;i<42;i++){
+    let day,month=m,year=y,other=false;
+    if(i<start){day=prevDays-start+i+1;month=m-1;other=true}
+    else if(i>=start+days){day=i-start-days+1;month=m+1;other=true}
+    else day=i-start+1;
+    const dt=new Date(year,month,day);year=dt.getFullYear();month=dt.getMonth();
+    const key=dateKey(year,month,day);
+    const tx=state.transactions.filter(t=>t.date===key&&
+      (!filter||t.wallet===filter||t.toWallet===filter));
+    const ins=tx.filter(t=>t.type==="Pemasukan").reduce((s,t)=>s+Number(t.amount||0),0);
+    const outs=tx.filter(t=>t.type==="Pengeluaran").reduce((s,t)=>s+Number(t.amount||0),0);
+    html+=`<button class="day ${other?"other":""} ${key===today()?"today":""} ${key===state.selectedDate?"selected":""}"
+      onclick="selectCalendarDate('${key}')">${day}
+      ${ins?`<small class="in">+${shortMoney(ins)}</small>`:""}
+      ${outs?`<small class="out">-${shortMoney(outs)}</small>`:""}</button>`;
+  }
+  $("calendarGrid").innerHTML=html;
+  if(state.selectedDate)renderDailyTransactions();
+}
+function shortMoney(n){
+  if(n>=1000000)return (n/1000000).toFixed(1)+"jt";
+  if(n>=1000)return Math.round(n/1000)+"rb";
+  return String(n);
+}
+function selectCalendarDate(key){
+  state.selectedDate=key;renderCalendar();renderDailyTransactions();
+}
+function renderDailyTransactions(){
+  const key=state.selectedDate,filter=$("calendarWallet").value;
+  $("selectedDateTitle").textContent="Transaksi "+new Date(key+"T00:00:00").toLocaleDateString("id-ID",{dateStyle:"full"});
+  const rows=state.transactions.filter(t=>t.date===key&&
+    (!filter||t.wallet===filter||t.toWallet===filter));
+  $("dailyTransactions").innerHTML=rows.map(t=>`
+    <div style="display:flex;justify-content:space-between;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)">
+      <div><b>${escapeHtml(t.note||t.category||t.type)}</b><div class="muted">${escapeHtml(t.wallet||"")}</div></div>
+      <strong class="${t.type==="Pemasukan"?"positive":t.type==="Pengeluaran"?"negative":""}">${rupiah(t.amount)}</strong>
+    </div>`).join("")||'<div class="empty">Tidak ada transaksi pada tanggal ini.</div>';
+}
+
+/* Mutasi bank terpisah dari transaksi dompet */
+async function loadLedger(){
+  if(!state.connected)return;
+  const wallet=$("ledgerWallet").value;
+  try{
+    const data=await api("getLedger",{wallet});
+    state.ledgers=data.rows||[];
+    $("ledgerOpening").textContent=rupiah(data.openingBalance);
+    $("ledgerCredit").textContent=rupiah(data.totalCredit);
+    $("ledgerDebit").textContent=rupiah(data.totalDebit);
+    $("ledgerRows").innerHTML=state.ledgers.map(r=>`
+      <tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.description)}</td>
+      <td class="amount-in">${r.direction==="CR"?rupiah(r.amount):"—"}</td>
+      <td class="amount-out">${r.direction==="DB"?rupiah(r.amount):"—"}</td>
+      <td>${rupiah(r.balance)}</td></tr>
+    `).join("")||'<tr><td colspan="5" class="empty">Belum ada mutasi.</td></tr>';
+  }catch(e){$("ledgerRows").innerHTML=`<tr><td colspan="5">${escapeHtml(e.message)}</td></tr>`}
+}
+function openLedgerEntry(){
+  $("ledgerDate").value=today();$("ledgerAmount").value="";
+  $("ledgerDescription").value="";openModal("ledgerModal");
+}
+async function saveLedger(){
+  const amount=Number($("ledgerAmount").value);
+  if(!amount||amount<=0)return alert("Nominal tidak valid.");
+  const payload={wallet:$("ledgerWallet").value,date:$("ledgerDate").value,
+    direction:$("ledgerDirection").value,amount,
+    description:$("ledgerDescription").value.trim()};
+  try{await api("saveLedger",payload);closeModal("ledgerModal");await loadLedger()}
+  catch(e){alert(e.message)}
+}
+
+/* Rekonsiliasi: tidak mengubah saldo hasil perhitungan transaksi */
+function updateBookBalance(){
+  const name=$("reconcileWallet").value;
+  $("bookBalance").value=rupiah(getWalletBalance(name));
+}
+$("reconcileWallet").addEventListener("change",updateBookBalance);
+$("actualBalance").addEventListener("input",()=>{
+  const diff=Number($("actualBalance").value)-getWalletBalance($("reconcileWallet").value);
+  $("differenceBox").textContent="Selisih saldo aktual terhadap catatan: "+rupiah(diff);
+});
+async function saveReconciliation(){
+  const wallet=$("reconcileWallet").value,actual=Number($("actualBalance").value);
+  if(!Number.isFinite(actual)||$("actualBalance").value==="")return alert("Isi saldo aktual bank.");
+  const book=getWalletBalance(wallet);
+  const payload={wallet,date:$("reconcileDate").value||today(),bookBalance:book,
+    actualBalance:actual,difference:actual-book,note:$("reconcileNote").value};
+  try{
+    await api("saveReconciliation",payload);
+    $("actualBalance").value="";$("reconcileNote").value="";
+    await loadReconciliations();
+    alert("Rekonsiliasi berhasil disimpan.");
+  }catch(e){alert(e.message)}
+}
+async function loadReconciliations(){
+  try{
+    const data=await api("getReconciliations");
+    state.reconciliations=data.rows||[];renderReconciliations();
+  }catch(e){console.warn(e)}
+}
+function renderReconciliations(){
+  updateBookBalance();
+  $("reconcileDate").value=$("reconcileDate").value||today();
+  $("reconcileRows").innerHTML=state.reconciliations.map(r=>`
+    <tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.wallet)}</td>
+    <td>${rupiah(r.bookBalance)}</td><td>${rupiah(r.actualBalance)}</td>
+    <td class="${Number(r.difference)===0?"positive":"negative"}">${rupiah(r.difference)}</td></tr>
+  `).join("")||'<tr><td colspan="5" class="empty">Belum ada rekonsiliasi.</td></tr>';
+}
+
+window.addEventListener("load",()=>{
+  $("monthFilter").value=today().slice(0,7);
+  $("txDate").value=today();$("reconcileDate").value=today();
+  state.url=localStorage.getItem("galdinane_url")||"";
+  state.pin=localStorage.getItem("galdinane_pin")||"";
+  if(state.url&&state.pin)initializeApp();
+  else{
+    state.wallets=walletDefaults;renderAll();
+    openConnection();
+  }
+});
+</script>
+</body>
+</html>
