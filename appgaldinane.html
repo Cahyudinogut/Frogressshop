@@ -1,0 +1,161 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>gal Dinane</title>
+<style>
+:root{--bg:#F5F7F2;--card:#fff;--ink:#092B4C;--mut:#4d6178;--line:#dde7e6;--c:#007A70}
+[data-t=dark]{--bg:#06182b;--card:#0d2740;--ink:#eef6f6;--mut:#a9bfd0;--line:#1f4262;color-scheme:dark}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px system-ui,sans-serif}
+main{max-width:1000px;margin:auto;padding:14px 14px 90px}h1{margin:0;font-size:22px;flex:1}h2{font-size:15px;margin:0 0 8px}
+.r{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:10px}
+button,.inp{min-height:42px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;padding:0 12px}
+button{cursor:pointer;font-weight:600}.p{background:var(--c);color:#fff;border-color:var(--c)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}.stats .card{margin:0}.stats b{display:block;font-size:19px;margin-top:4px}
+.stats .card:first-child{background:var(--c);color:#fff}
+.item{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;padding:9px 0;background:none;font-weight:400}
+.item small{display:block;color:var(--mut)}.item b{white-space:nowrap}
+.bar{height:8px;background:var(--c);border-radius:8px;margin:3px 0 8px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}.cal button{min-height:36px;padding:0}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:8px;background:var(--card);border-top:1px solid var(--line)}nav button{flex:1;font-size:12px}
+dialog{width:min(94vw,420px);border:2px solid var(--c);border-radius:18px;background:var(--card);color:var(--ink)}dialog label{display:block;font-size:12px;font-weight:700;margin-bottom:8px}dialog .inp{display:block;width:100%;margin-top:3px}
+[hidden]{display:none!important}
+</style></head><body><main>
+<div class="r"><h1 id="judul">gal Dinane</h1><button id="tema">Terang/Gelap</button><button id="atur">Sambungan</button></div>
+<div class="r"><input type="month" class="inp" id="bulan"><input class="inp" id="cari" placeholder="Cari transaksi…" style="flex:1"></div>
+<div class="stats" id="stats"></div><div class="r" id="aksi"></div><div id="isi"></div>
+<input type="file" id="file" accept=".xlsx,.xls,.csv" hidden></main><nav id="nav"></nav>
+<dialog id="dlg"><form method="dialog" id="form"></form></dialog>
+<script>
+const $=s=>document.querySelector(s), TAB=[['Gal Dinane','#007A70','gal'],['ATM BCA','#0B5CC4','bca'],['ATM Jago Syariah','#2B7A2F','jago']];
+const ls=k=>{try{return localStorage.getItem(k)||''}catch(e){return''}}, set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const rp=n=>(n<0?'-':'')+'Rp '+Math.abs(n).toLocaleString('id-ID',{maximumFractionDigits:2});
+const hariIni=()=>new Date().toLocaleDateString('en-CA');
+let url=ls('gd_url'), pin=ls('gd_pin'), D=null, tab=0, hari='';
+async function api(fn,...args){
+  const j=await (await fetch(url,{method:'POST',body:JSON.stringify({pin,fn,args})})).json();
+  if(!j.ok) throw new Error(j.error); return j.data;
+}
+async function muat(){
+  if(!url) return sambung();
+  $('#isi').innerHTML='<div class="card">Memuat…</div>';
+  try{D=await api('get');gambar()}catch(e){$('#isi').innerHTML=`<div class="card">Gagal memuat: ${esc(e.message)}</div>`}
+}
+/* form serbaguna: [kunci,label,nilai,tipe/pilihan] */
+function form(judul,fields,simpan,hapus){
+  $('#form').innerHTML=`<h2>${judul}</h2>`+fields.map(([k,l,v='',t='text'])=>`<label>${l}${Array.isArray(t)?`<select class="inp" name="${k}">${t.map(o=>`<option ${o===v?'selected':''} value="${esc(o)}">${esc(o||'—')}</option>`).join('')}</select>`:`<input class="inp" name="${k}" type="${t}" step="any" value="${esc(v)}">`}</label>`).join('')+
+  `<p id="msg"></p><div class="r"><button class="p" type="button" id="ok">Simpan</button>${hapus?'<button type="button" id="del">Hapus</button>':''}<button>Batal</button></div>`;
+  const jalan=async f=>{$('#msg').textContent='Menyimpan…';$('#ok').disabled=true;try{await f();$('#dlg').close();muat()}catch(e){$('#msg').textContent=e.message;$('#ok').disabled=false}};
+  $('#ok').onclick=()=>jalan(()=>simpan(Object.fromEntries(new FormData($('#form')))));
+  if(hapus) $('#del').onclick=()=>{if(confirm('Hapus data ini? Pasangan transfernya ikut disesuaikan.'))jalan(hapus)};
+  $('#dlg').showModal();
+}
+function sambung(){
+  form('Hubungkan ke Google Sheet',[['u','Link Apps Script (/exec)',url,'url'],['p','PIN','','password']],async v=>{
+    if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(v.u)) throw new Error('Link harus berakhiran /exec');
+    url=v.u;pin=v.p;await api('get');set('gd_url',url);set('gd_pin',pin);
+  });
+}
+const aktif=()=>D.dompet.filter(d=>d.aktif!=='tidak').map(d=>d.nama);
+function saldo(nama,sampai='9999'){
+  const d=D.dompet.find(x=>x.nama===nama), i=TAB.findIndex(t=>t[0]===nama);
+  let s=d?d.awal:0;
+  if(i>0) D[TAB[i][2]].forEach(r=>{if(r.tanggal<=sampai)s+=r.kredit-r.debit});
+  else D.gal.forEach(r=>{if(r.tanggal<=sampai){if(r.ke===nama)s+=r.nominal;if(r.dari===nama)s-=r.nominal}});
+  return Math.round(s*100)/100;
+}
+function formTx(r={},jenis){
+  const j=r.jenis||jenis||'Pengeluaran';
+  form(r.id?'Ubah transaksi':'Transaksi baru',[['jenis','Jenis',j,['Pengeluaran','Pemasukan','Transfer','Penyesuaian']],['tanggal','Tanggal',r.tanggal||hariIni(),'date'],
+    ['nominal','Nominal',r.nominal,'number'],['kategori','Kategori',r.kategori||'Lainnya',[...D.kategori,'Transfer']],
+    ['dari','Dari dompet (uang keluar)',r.id?r.dari:(j==='Pemasukan'?'':'Tunai'),['',...aktif()]],['ke','Ke dompet (uang masuk)',r.ke,['',...aktif()]],['ket','Keterangan / alasan',r.ket]],
+    v=>api('simpan',{...v,id:r.id||''}), r.id&&(()=>api('hapus',r.id)));
+}
+function formMutasi(r={}){
+  const akun=TAB[tab][0];
+  form(r.id?'Ubah mutasi':'Mutasi baru',[['tanggal','Tanggal',r.tanggal||hariIni(),'date'],['ket','Deskripsi bank',r.ket],['debit','Debit (keluar)',r.debit||'','number'],['kredit','Kredit (masuk)',r.kredit||'','number'],
+    ['kategori','Kategori',r.kategori||'Lainnya',[...new Set([r.kategori||'Lainnya',...D.kategori])]],['status','Status',r.status||'baru',['baru','pending','cocok','diperiksa','belum dikenal']],['catatan','Catatan',r.catatan],
+    ...(r.ref?[]:[['pasangan','Jadikan transfer dengan dompet','',['',...aktif().filter(n=>n!==akun)]]])],
+    ({pasangan,...m})=>api('mutasi',akun,{...m,id:r.id||''},pasangan), r.id&&(()=>api('hapusMutasi',akun,r.id)));
+}
+function formDompet(nama){
+  const d=D.dompet.find(x=>x.nama===nama)||{};
+  form(nama?'Ubah '+esc(nama):'Dompet baru',[...(nama?[]:[['nama','Nama']]),['awal','Saldo awal',d.awal||0,'number'],['aktif','Aktif',d.aktif||'ya',['ya','tidak']]],v=>api('dompet',{nama:nama||v.nama.trim(),awal:Number(v.awal)||0,aktif:v.aktif}));
+}
+function formRekon(){
+  const akun=TAB[tab][0], app=saldo(akun);
+  form('Rekonsiliasi '+akun,[['nyata','Saldo nyata di rekening','','number'],['catatan','Catatan']],v=>{
+    if(v.nyata==='') throw new Error('Isi saldo nyata');
+    return api('rekon',{tanggal:hariIni(),akun,aplikasi:app,nyata:+v.nyata,selisih:Math.round((app-v.nyata)*100)/100,catatan:v.catatan});
+  });
+}
+const kartu=(j,isi)=>`<div class="card"><h2>${j}</h2>${isi||'<small>Belum ada.</small>'}</div>`;
+function gambar(){
+  if(!D) return;
+  const [nama,warna,key]=TAB[tab], bank=tab>0, bln=$('#bulan').value, q=$('#cari').value.toLowerCase();
+  document.documentElement.style.setProperty('--c',warna); $('#judul').textContent=nama;
+  const rows=D[key].filter(r=>r.tanggal.startsWith(bln));
+  const masuk=r=>bank?r.kredit:(r.jenis==='Pemasukan'?r.nominal:0), keluar=r=>bank?r.debit:(r.jenis==='Pengeluaran'?r.nominal:0);
+  const jml=(a,f)=>a.reduce((s,r)=>s+f(r),0);
+  const total=aktif().reduce((s,n)=>s+saldo(n),0);
+  const st=bank?[['Saldo akhir',saldo(nama,bln+'-31')],['Saldo sebelum bulan ini',saldo(nama,bln+'-00')],['Kredit',jml(rows,masuk)],['Debit',jml(rows,keluar)]]
+    :[['Total aset',total],['Pemasukan',jml(rows,masuk)],['Pengeluaran',jml(rows,keluar)]];
+  $('#stats').innerHTML=st.map(([l,v])=>`<div class="card">${l}<b>${rp(v)}</b></div>`).join('');
+  $('#aksi').innerHTML=(bank?'<button class="p" data-a="m">+ Mutasi</button><button data-a="imp">Impor Excel/CSV</button><button data-a="rk">Rekonsiliasi</button><button data-a="aw">Saldo awal</button>'
+    :'<button class="p" data-a="tx">+ Transaksi</button><button data-a="tf">Transfer</button><button data-a="adj">Penyesuaian</button><button data-a="dp">+ Dompet</button>');
+  const list=rows.filter(r=>(!hari||r.tanggal===hari)&&JSON.stringify(r).toLowerCase().includes(q)).sort((a,b)=>b.tanggal.localeCompare(a.tanggal));
+  const baris=list.map(r=>{
+    const m=bank?r.kredit>0:r.jenis==='Pemasukan'||(!r.dari&&!!r.ke), n=bank?(r.debit||r.kredit):r.nominal;
+    const info=bank?`${r.kategori} · ${r.status}${r.ref?' · terhubung':''}`:`${r.jenis} · ${r.kategori} · ${[r.dari,r.ke].filter(Boolean).join(' → ')}`;
+    return `<button class="item" data-id="${esc(r.id)}"><span>${esc(r.ket||r.kategori)}<small>${r.tanggal.split('-').reverse().join('/')} · ${esc(info)}</small></span><b>${r.jenis==='Transfer'?'⇄':m?'+':'−'} ${rp(n)}</b></button>`;
+  }).join('');
+  const kat={}; rows.forEach(r=>{if(keluar(r))kat[r.kategori]=(kat[r.kategori]||0)+keluar(r)});
+  const maks=Math.max(1,...Object.values(kat));
+  const [y,mo]=bln.split('-').map(Number);
+  let cal='<div class="cal">'+'MSSRKJS'.split('').map(x=>`<small>${x}</small>`).join('')+'<i></i>'.repeat(new Date(y,mo-1,1).getDay());
+  for(let i=1;i<=new Date(y,mo,0).getDate();i++){const t=bln+'-'+String(i).padStart(2,'0');cal+=`<button data-h="${t}" class="${hari===t?'p':''}">${i}${rows.some(r=>r.tanggal===t)?'•':''}</button>`}
+  let atas='';
+  if(bank){
+    const k=D.rekon.filter(r=>r.akun===nama).pop();
+    if(k){const curiga=D[key].filter(r=>r.status==='belum dikenal'||r.status==='pending'||(k.selisih&&(r.debit||r.kredit)===Math.abs(k.selisih)));
+      atas=kartu('Rekonsiliasi terakhir '+k.tanggal,`Aplikasi ${rp(k.aplikasi)} · Nyata ${rp(k.nyata)} · <b>Selisih ${rp(k.selisih)}</b>`+(k.selisih?`<br><small>Perlu dicek: ${curiga.slice(0,5).map(r=>esc(r.tanggal+' '+r.ket)).join('; ')||'belum ada petunjuk'}</small>`:''))}
+  } else atas=kartu('Saldo dompet & rekening',D.dompet.filter(d=>d.aktif!=='tidak').map(d=>`<button class="item" data-d="${esc(d.nama)}"><span>${esc(d.nama)}</span><b>${rp(saldo(d.nama))}</b></button>`).join(''));
+  $('#isi').innerHTML=atas+kartu(hari?'Transaksi '+hari:'Transaksi',baris)
+    +kartu('Pengeluaran per kategori',Object.entries(kat).sort((a,b)=>b[1]-a[1]).map(([n,v])=>`${esc(n)} · ${rp(v)}<div class="bar" style="width:${v/maks*100}%"></div>`).join(''))
+    +kartu('Kalender',cal+'</div>')
+    +kartu('Riwayat perubahan',D.log.slice().reverse().map(l=>`<div><small>${esc(new Date(l.waktu).toLocaleString('id-ID'))} · ${esc(l.aksi)}</small></div>`).join(''));
+}
+function bacaBaris(o){
+  const p=n=>String(n).padStart(2,'0'), ambil=(...k)=>{const x=Object.keys(o).find(a=>k.includes(a.trim().toLowerCase()));return x?o[x]:''};
+  const angka=v=>typeof v==='number'?v:Number(String(v).replace(/[^\d,]/g,'').replace(',','.'))||0;
+  let t=ambil('tanggal'); if(typeof t==='number'){const d=XLSX.SSF.parse_date_code(t);t=`${d.y}-${p(d.m)}-${p(d.d)}`}
+  else{const a=String(t).match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(a)t=`${a[3]}-${p(a[2])}-${p(a[1])}`}
+  const ket=String(ambil('deskripsi','keterangan','catatan'));
+  let debit=angka(ambil('debit')), kredit=angka(ambil('kredit'));
+  const jenis=ambil('jenis'), n=angka(ambil('nominal'));
+  if(jenis&&n){ if(jenis==='Pengeluaran'||(jenis==='Transfer'&&(ambil('ke dompet')||/\bDB\b|^TARIKAN/.test(ket)))) debit=n; else kredit=n; }
+  return {tanggal:String(t),ket,debit,kredit,kategori:String(ambil('kategori')||'Lainnya')};
+}
+$('#file').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  try{
+    if(!window.XLSX) await new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=ok;s.onerror=no;document.head.append(s)});
+    const wb=XLSX.read(await f.arrayBuffer(),{raw:true});
+    const isi=wb.SheetNames.map(n=>XLSX.utils.sheet_to_json(wb.Sheets[n],{defval:''})).find(a=>a.length&&Object.keys(a[0]).some(k=>/^tanggal$/i.test(k.trim())));
+    if(!isi) throw new Error('Kolom "Tanggal" tidak ditemukan');
+    const data=isi.map(bacaBaris).filter(r=>r.debit||r.kredit);
+    if(!confirm(`Impor ${data.length} mutasi ke ${TAB[tab][0]}?`)) return;
+    const h=await api('impor',TAB[tab][0],data); alert(`${h.tambah} baru, ${h.cocok} dicocokkan, ${h.lewati} sudah ada`); muat();
+  }catch(err){alert('Impor gagal: '+(err.message||'cek koneksi'))}finally{e.target.value=''}
+};
+$('#aksi').onclick=e=>{const a=e.target.dataset.a;if(!a)return;
+  ({tx:()=>formTx(),tf:()=>formTx({},'Transfer'),adj:()=>formTx({},'Penyesuaian'),dp:()=>formDompet(),m:()=>formMutasi(),imp:()=>$('#file').click(),rk:formRekon,aw:()=>formDompet(TAB[tab][0])})[a]()};
+$('#isi').onclick=e=>{const b=e.target.closest('button');if(!b)return;const {id,h,d}=b.dataset;
+  if(id){const r=D[TAB[tab][2]].find(x=>x.id===id);tab?formMutasi(r):formTx(r)} else if(d)formDompet(d); else if(h){hari=hari===h?'':h;gambar()}};
+$('#nav').innerHTML=TAB.map((t,i)=>`<button data-i="${i}">${t[0]}</button>`).join('');
+const pilih=i=>{tab=i;hari='';document.querySelectorAll('#nav button').forEach((b,n)=>b.className=n===i?'p':'');gambar()};
+$('#nav').onclick=e=>{if(e.target.dataset.i)pilih(+e.target.dataset.i)};
+$('#bulan').value=hariIni().slice(0,7);$('#bulan').onchange=()=>{hari='';if(!$('#bulan').value)$('#bulan').value=hariIni().slice(0,7);gambar()};
+$('#cari').oninput=gambar;$('#atur').onclick=sambung;
+document.documentElement.dataset.t=ls('gd_tema');
+$('#tema').onclick=()=>{const t=document.documentElement.dataset.t==='dark'?'':'dark';document.documentElement.dataset.t=t;set('gd_tema',t)};
+pilih(0);muat();
+</script></body></html>
