@@ -5,7 +5,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080B1F">
-<title>Catatan Keuangan</title>
+<title>gal Dinane</title>
+<link rel="icon" href="images/Duitelogo.ico" sizes="any">
+<link rel="shortcut icon" href="images/Duitelogo.ico">
+<link rel="apple-touch-icon" href="images/Duitelogo.ico">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -321,18 +324,70 @@
   #bEdit label{display:block;font-size:12px;font-weight:700;margin-top:8px}#bEdit .inp{width:100%;margin-top:4px}
   #bEdit .e-cek{display:flex;gap:8px;font-weight:500;margin:10px 0}#bEdit .btn{width:100%}
   .e-aksi{display:flex;justify-content:space-between;margin-top:10px}.e-aksi button{border:0;background:none;color:var(--muted);font-weight:700}
+
+  .tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:10px;padding:8px 0;line-height:1.5}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.chips button{border:1px solid var(--line);border-radius:99px;background:none;color:var(--ink);padding:7px 12px;font-size:12px}.chips button.on{background:var(--lav-2);border-color:var(--accent)}
+  #pageBca em{font-style:normal}
+
+  @media (min-width:900px){
+    .app{max-width:1180px!important;display:grid;grid-template-columns:220px minmax(0,1fr);column-gap:20px;align-content:start}
+    .app>*{grid-column:1/-1}
+    .app>.tabs{grid-column:1;display:flex;flex-direction:column;align-self:start;position:sticky;top:12px;padding:12px}
+    .app>.tabs button{font-size:14px;text-align:left;padding:12px}.app>.tabs br{display:none}
+    .app>[id^="page"]{grid-column:2;min-width:0}
+  }
+
+  .tbl{width:100%;border-collapse:collapse;font-size:12px}
+  .tbl th{text-align:left;font-size:11px;color:var(--muted);padding:8px 4px;border-bottom:2px solid var(--line)}
+  .tbl td{padding:10px 4px;border-bottom:1px solid var(--line);vertical-align:top;white-space:nowrap}
+  .tbl tbody tr{cursor:pointer}.tbl tbody tr:hover{background:var(--lav-2)}
+  .tbl td.ket{white-space:normal;overflow-wrap:anywhere;width:100%}.tbl small{display:block;color:var(--muted);margin-top:2px}
+  .tbl .in{color:var(--in);font-weight:700}.tbl .out{color:var(--out);font-weight:700}
+  .tbl .lebar{display:none}#txList,#bList{overflow-x:auto}#sTema{width:100%}
+  @media (min-width:700px){.tbl{font-size:13px}.tbl .lebar{display:table-cell}.tbl .sempit{display:none}.tbl th,.tbl td{padding-left:8px;padding-right:8px}}
+
+  .logo{width:36px;height:36px;border-radius:10px;vertical-align:middle;margin-right:8px;object-fit:contain;background:#fff;padding:3px;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .tabs button[data-p="3"]{color:#1e78d0}.tabs button[data-p="4"]{color:#d96a00}
+  body[data-tab="3"]{--accent:#0060af;--lav:#6aa8dc;--lav-2:rgba(0,96,175,.14)}
+  body[data-tab="4"]{--accent:#f7941d;--lav:#fbb563;--lav-2:rgba(247,148,29,.18)}
+  .tabs button[data-p="3"].on{background:#0060af;color:#fff}
+  .tabs button[data-p="4"].on{background:#f7941d;color:#10142F}
+  [data-theme] body[data-tab="3"] :is(.btn.primary,.b-box.akhir){background:#0060af;border-color:#0060af;color:#fff}
+  [data-theme] body[data-tab="4"] :is(.btn.primary,.b-box.akhir){background:#f7941d;border-color:#f7941d;color:#10142F}
+  body[data-tab="3"] #pageBca section.card{border-top:4px solid #0060af}
+  body[data-tab="4"] #pageBca section.card{border-top:4px solid #f7941d}
+  .bank-hero{display:flex;align-items:center;gap:14px;border-radius:22px;padding:18px;margin-bottom:14px;color:#fff;position:relative;overflow:hidden;box-shadow:0 14px 34px rgba(0,0,0,.28)}
+  .bank-hero::after{content:"";position:absolute;right:-40px;top:-50px;width:150px;height:150px;border-radius:50%;background:rgba(255,255,255,.16)}
+  body[data-tab="3"] .bank-hero{background:linear-gradient(135deg,#00408a,#0060af 55%,#1e90e6)}
+  body[data-tab="4"] .bank-hero{background:linear-gradient(135deg,#f26a00,#f7941d 55%,#ffc25c);color:#2b1700}
+  .bh-mark{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font:800 15px 'Sora',sans-serif;background:#fff;flex:none;position:relative;z-index:1}
+  body[data-tab="3"] .bh-mark{color:#0060af}body[data-tab="4"] .bh-mark{color:#f7941d}
+  .bank-hero>div:last-child{position:relative;z-index:1;min-width:0}
+  .bank-hero small{display:block;font-size:12px;font-weight:700;opacity:.88}
+  .bank-hero b{display:block;font-size:26px;font-weight:800;letter-spacing:-.5px;margin:2px 0;overflow-wrap:anywhere}
+  .bank-hero em{font-style:normal;font-size:12px;opacity:.92}
+  .b-saldo p button{border:0;background:var(--lav-2);color:var(--accent);font-weight:700;border-radius:8px;padding:3px 9px;margin-left:4px}
+  .b-saldo p.sel-warn{color:var(--out)}
+  body[data-tab="3"] .day-c.sel,body[data-tab="3"] .b-kat.on{box-shadow:inset 0 0 0 2px #0060af}
+  body[data-tab="4"] .day-c.sel,body[data-tab="4"] .b-kat.on{box-shadow:inset 0 0 0 2px #f7941d}
+  body[data-tab="3"] .tbl tbody tr:hover{background:rgba(0,96,175,.12)}
+  body[data-tab="4"] .tbl tbody tr:hover{background:rgba(247,148,29,.16)}
+  body[data-tab="3"] .tbl th{background:#0060af;color:#fff}
+  body[data-tab="4"] .tbl th{background:#f7941d;color:#10142F}
 </style>
 </head>
 <body>
 <div class="app">
   <div class="demo" id="demoNote" hidden>Mode pratinjau — data contoh, belum terhubung ke Google Sheets</div>
   <section class="card setup" id="setup" hidden>
-    <h2>🔗 Hubungkan ke Google Sheet</h2>
+    <h2><img class="logo" src="images/Duitelogo.ico" alt="" onerror="this.remove()">Hubungkan ke Google Sheet</h2>
     <label for="sLink">Link Apps Script (berakhiran /exec)</label>
     <input class="inp" id="sLink" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
     <label for="sPin">PIN (sama dengan di Code.gs)</label>
     <input class="inp" id="sPin" type="password" autocomplete="off">
     <p class="s-msg" id="sMsg" aria-live="polite"></p>
+    <label for="sTema">Tampilan</label>
+    <select class="inp" id="sTema"><option value="light">Terang</option><option value="dark">Gelap</option></select>
     <button class="btn primary" id="sSave" type="button">Hubungkan</button>
     <button class="s-off" id="sOff" type="button" hidden>Putuskan sambungan di HP ini</button>
   </section>
@@ -340,14 +395,20 @@
   <header>
     <div class="hello">
       <small id="greet">Halo</small>
-      <h1>Catatan Keuangan 💸</h1>
+      <h1><img class="logo" src="images/Duitelogo.ico" alt="" onerror="this.remove()">Gal Dinane</h1>
     </div>
     <button class="bell" id="setBtn" aria-label="Sambungan Sheet">⚙️</button>
     <button class="bell" id="themeBtn" aria-label="Ganti tema">☀️</button>
     <button class="bell" id="sndBtn" aria-label="Suara">🔊</button>
     <button class="bell" id="openRem" aria-label="Pengingat">🔔<i></i></button>
   </header>
-  <nav class="tabs"><button type="button" class="on" data-p="0">💰 Utama</button><button type="button" data-p="1">🏧 ATM BCA</button></nav>
+  <nav class="tabs"><button type="button" data-p="0">📊<br>Ringkasan</button><button type="button" class="on" data-p="1">👛<br>galdinane</button><button type="button" data-p="2">📅<br>Kalender</button><button type="button" data-p="3">🏧<br>ATM BCA</button><button type="button" data-p="4">🟢<br>ATM Jago</button></nav>
+  <div id="pageRing" hidden></div>
+  <div id="pageKal" hidden>
+    <section class="card bca"><div class="b-month"><button type="button" data-n="-1">‹</button><b id="kBulan"></b><button type="button" data-n="1">›</button></div>
+      <div class="chips" id="kSrc"></div><div class="cal" id="kCal"></div></section>
+    <section class="card bca"><div id="kList"></div></section>
+  </div>
   <div id="pageMain">
 
   <div class="quote">
@@ -413,6 +474,7 @@
   </section>
 </div><!-- /pageMain -->
   <div id="pageBca" hidden>
+    <section class="bank-hero" id="bHero" aria-live="polite"><div class="bh-mark" id="bhMark"></div><div><small id="bhNama"></small><b id="bhSaldo"></b><em id="bhInfo"></em></div></section>
     <section class="card bca">
       <div class="b-month"><button type="button" id="bPrev" aria-label="Bulan sebelumnya">‹</button><b id="bBulan"></b><button type="button" id="bNext" aria-label="Bulan berikutnya">›</button></div>
       <div class="b-sum"><div>Masuk (CR)<b id="bIn" class="in"></b></div><div>Keluar (DB)<b id="bOut" class="out"></b></div><div>Selisih<b id="bNet"></b></div></div>
@@ -420,6 +482,8 @@
     </section>
     <section class="card bca"><div class="cal" id="bCal"></div></section>
     <section class="card bca"><h2>📊 Laporan per kategori</h2><p class="b-hint">Ketuk kategori untuk menyaring transaksi.</p><div id="bLapor"></div></section>
+    <section class="card bca"><h2>🗓️ Saldo per bulan</h2><div id="bBulanan"></div></section>
+    <section class="card bca"><h2>🔁 Transaksi berulang</h2><p class="b-hint">Sumber/tujuan yang muncul 2 kali atau lebih. Ketuk untuk menyaring.</p><div id="bUlang"></div></section>
     <section class="card bca"><h2 id="bJudul">Mutasi</h2><div id="bList"></div></section>
     <section class="card bca">
       <label class="btn primary b-file">📥 Impor file Excel mutasi<input type="file" id="bFile" accept=".xlsx,.xls" hidden></label>
@@ -428,7 +492,7 @@
     <details class="card bca"><summary>＋ Tempel / catat mutasi</summary>
       <p class="b-hint">Satu baris satu mutasi: tanggal, keterangan, nominal, lalu CR atau DB.<br>Contoh: 31/12 TRANSAKSI DEBIT JNE 26.000 DB</p>
       <textarea class="inp" id="bText" rows="5"></textarea>
-      <button type="button" class="btn primary" id="bSave">Simpan ke sheet "atm bca"</button>
+      <button type="button" class="btn primary" id="bSave">Simpan ke sheet mutasi</button>
       <p class="b-hint" id="bMsg" aria-live="polite"></p>
     </details>
   </div>
@@ -612,9 +676,10 @@
     };
   })();
 
+  var bankKey = 'bca';
   function kirim(url, pin, fn, args){
     // tanpa header Content-Type supaya tidak diblokir CORS
-    return fetch(url, {method:'POST', body:JSON.stringify({pin, fn, args})})
+    return fetch(url, {method:'POST', body:JSON.stringify({pin, fn, args, bank:bankKey})})
       .then(r => r.json(), () => { throw new Error('Link tidak bisa dihubungi. Cek link /exec dan akses "Anyone".'); })
       .catch(e => { throw e instanceof SyntaxError ? new Error('Balasan bukan data. Cek akses "Anyone" dan deploy New version.') : e; })
       .then(j => { if (j.ok) return j.data; throw new Error(j.error); });
@@ -791,28 +856,10 @@
       $('#txList').innerHTML = `<div class="empty"><span class="e">🗒️</span>Belum ada transaksi${state.day?' di tanggal ini':''}.<br>Tekan <b>Catat Transaksi</b> untuk mulai.</div>`;
       return;
     }
-    const groups = {};
-    list.forEach(r => (groups[r.tanggal] = groups[r.tanggal] || []).push(r));
-    const today = ymd(new Date()), yest = ymd(new Date(Date.now()-864e5));
-    $('#txList').innerHTML = Object.keys(groups).map(tgl => {
-      const items = groups[tgl];
-      let i = 0, o = 0; nonTf(items).forEach(r => r.jenis==='Pemasukan' ? i += r.nominal : o += r.nominal);
-      const label = tgl===today ? 'Hari ini' : tgl===yest ? 'Kemarin'
-        : new Date(tgl+'T00:00:00').toLocaleDateString('id-ID',{weekday:'long',day:'numeric',month:'short'});
-      return `<div class="day">
-        <div class="day-head"><span>${label}</span><span class="tot">${i?`<span class="pos">+${rupiah(i)}</span>`:''}${o?`<span class="neg">-${rupiah(o)}</span>`:''}</span></div>
-        ${items.map(r => {
-          const tf = r.jenis==='Transfer';
-          const title = tf ? 'Transfer' : esc(r.kategori);
-          const sub = tf ? `${esc(r.akun)} → ${esc(r.ke)}` : `${wIcon(r.akun)} ${esc(r.akun)}`;
-          return `<div class="tx" data-id="${esc(r.id)}">
-            <div class="ico" style="background:${tint(r.jenis,r.kategori)}${tf?';color:var(--tf);font-weight:800':''}">${emoji(r.jenis,r.kategori)}</div>
-            <div class="meta"><b>${title}</b><small>${sub}${r.catatan ? ' · '+esc(r.catatan) : ''}</small></div>
-            ${amountHtml(r)}
-          </div>`;
-        }).join('')}
-      </div>`;
-    }).join('');
+    $('#txList').innerHTML = `<table class="tbl"><thead><tr><th>Tanggal</th><th>Keterangan</th><th class="lebar">Dompet</th><th>Masuk</th><th>Keluar</th><th></th></tr></thead><tbody>${list.map(r => {
+      const tf = r.jenis==='Transfer', dompet = tf ? esc(r.akun)+' → '+esc(r.ke) : esc(r.akun);
+      return `<tr class="trx" data-id="${esc(r.id)}" tabindex="0"><td>${r.tanggal.slice(8)}/${r.tanggal.slice(5,7)}</td><td class="ket">${esc(tf?'Transfer':r.kategori)}<small>${esc(r.catatan||'')}</small><small class="sempit">${dompet}</small></td><td class="lebar">${dompet}</td><td class="in">${r.jenis==='Pemasukan'?rupiah(r.nominal):''}</td><td class="${tf?'':'out'}">${r.jenis==='Pemasukan'?'':(tf?'⇄ ':'')+rupiah(r.nominal)}</td><td>✏️</td></tr>`;
+    }).join('')}</tbody></table>`;
   }
 
   /* ---------- Form transaksi ---------- */
@@ -1111,7 +1158,8 @@
     $$('.chip').forEach(x => x.classList.toggle('on', x===c));
     renderList();
   });
-  $('#txList').onclick = e => { const t = e.target.closest('.tx'); if (t) openDetail(t.dataset.id); };
+  $('#txList').onkeydown = e => { if (e.key==='Enter') $('#txList').onclick(e); };
+  $('#txList').onclick = e => { const t = e.target.closest('.trx'); if (t) openDetail(t.dataset.id); };
   $('#nominal').oninput = moneyInput;
   $('#wSaldo').oninput = moneyInput;
   $('#addSheet').onkeydown = e => { if (e.key==='Enter') save(); };
@@ -1119,7 +1167,7 @@
 
   if (!IS_GAS && !TERSAMBUNG){ $('#demoNote').hidden = false; bukaSetup(); }
   /* ---------- Tab ATM BCA ---------- */
-  let bInfo = {awal:0, bank:null}, bRows = null, bBulan = new Date().toLocaleDateString('en-CA').slice(0,7), bHari = '', halaman = 0;
+  let bInfo = {awal:0, bank:null}, bRows = null, bBulan = new Date().toLocaleDateString('en-CA').slice(0,7), bHari = '', halaman = 1;
   DEMO.getBca = () => ({rows:[], awal:0, bank:null});
   DEMO.importBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
   DEMO.addBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
@@ -1134,9 +1182,14 @@
     const semua = bRows || [], akhirBulan = semua.filter(r => r.tanggal.slice(0,7) <= bBulan).pop();
     const terakhir = semua[semua.length-1];
     const sebelum = semua.filter(r => r.tanggal.slice(0,7) < bBulan).pop();
-    const awalBln = sebelum ? sebelum.saldo : bInfo.awal;
-    let ringkas = `<div class="b-box"><span>Saldo awal</span><b>${uang(awalBln)}</b>${sebelum ? '<small>otomatis</small>' : '<button type="button" id="bAwal">✏️ Ubah</button>'}</div>
+    const acu = bInfo.acuan || {}, sel = bInfo.selisih || {};
+    const bulanSebelum = sebelum ? sebelum.tanggal.slice(0,7) : '';
+    const awalBln = sebelum ? (acu[bulanSebelum] != null ? acu[bulanSebelum] : sebelum.saldo) : bInfo.awal;
+    let ringkas = `<div class="b-box"><span>Saldo awal</span><b>${uang(awalBln)}</b>${sebelum ? '<small>' + (acu[bulanSebelum] != null ? '= saldo akhir bank ' + namaBulan(bulanSebelum) : 'otomatis') + '</small>' : '<button type="button" id="bAwal">✏️ Ubah</button>'}</div>
       <div class="b-box akhir"><span>Saldo akhir</span><b>${uang(akhirBulan ? akhirBulan.saldo : bInfo.awal)}</b></div>`;
+    ringkas += acu[bBulan] != null
+      ? `<p class="${sel[bBulan] ? 'sel-warn' : ''}">🎯 Acuan saldo akhir bank ${uang(acu[bBulan])} · ${sel[bBulan] ? 'hitungan mutasi selisih <b class="out">' + uang(sel[bBulan]) + '</b>, cek mutasi bulan ini' : 'cocok ✅'} <button type="button" id="bAcuan" aria-label="Ubah acuan">✏️</button></p>`
+      : `<p>🎯 <button type="button" id="bAcuan">Isi saldo akhir menurut bank</button></p>`;
     if (bInfo.bank!==null && terakhir && terakhir.tanggal.startsWith(bBulan))
       ringkas += `<p>Menurut bank ${uang(bInfo.bank)} · selisih <b class="out">${uang(terakhir.saldo-bInfo.bank)}</b></p>`;
     $('#bSaldo').innerHTML = bRows ? ringkas : '';
@@ -1148,6 +1201,22 @@
     };
     $('#bLapor').innerHTML = `<h3 class="out">Keluar ${uang(keluar)}</h3>${lapor('DB')}<h3 class="in">Masuk ${uang(masuk)}</h3>${lapor('CR')}`;
     if ($('#bAwal')) $('#bAwal').onclick = ubahAwal;
+    if ($('#bAcuan')) $('#bAcuan').onclick = ubahAcuan;
+    const jago = bankKey === 'jago';
+    $('#bhMark').textContent = jago ? 'Jago' : 'BCA';
+    $('#bhNama').textContent = jago ? 'ATM Jago Syariah' : 'ATM BCA';
+    $('#bhSaldo').textContent = bRows ? uang(terakhir ? terakhir.saldo : bInfo.awal) : 'Memuat…';
+    $('#bhInfo').textContent = bRows ? 'Saldo terakhir · ' + (terakhir ? 'per ' + terakhir.tanggal.split('-').reverse().join('/') : 'belum ada mutasi') : '';
+    const bln = [...new Set(semua.map(r => r.tanggal.slice(0,7)))].sort();
+    let awalJalan = bInfo.awal;
+    $('#bBulanan').innerHTML = bln.map(b => {
+      const r = semua.filter(x => x.tanggal.startsWith(b)), akhir = r[r.length-1].saldo, awal = awalJalan; awalJalan = acu[b] != null ? acu[b] : akhir;
+      return `<button type="button" class="b-kat ${b===bBulan?'on':''}" data-bln="${b}"><span>${namaBulan(b)}<br>Awal ${uang(awal)}<br><em class="in">+${uang(total(r,'CR'))}</em> <em class="out">-${uang(total(r,'DB'))}</em></span><b>Akhir<br>${uang(akhir)}</b></button>`;
+    }).reverse().join('') || '<p class="b-hint">Belum ada.</p>';
+    const grup = {};
+    semua.forEach(r => { const k = dasar(r.ket), g = grup[k] = grup[k] || {n:0, CR:0, DB:0}; g.n++; g[r.jenis] += r.nominal; });
+    $('#bUlang').innerHTML = Object.entries(grup).filter(x => x[1].n>1).sort((a,b) => b[1].n-a[1].n).slice(0,15).map(([k,g]) =>
+      `<button type="button" class="b-kat ${bSumber===k?'on':''}" data-s="${esc(k)}"><span>${esc(k)} · ${g.n}×</span><b>${g.DB?'<em class="out">-'+uang(g.DB)+'</em> ':''}${g.CR?'<em class="in">+'+uang(g.CR)+'</em>':''}</b></button>`).join('') || '<p class="b-hint">Belum ada.</p>';
     const singkat = n => n>=1e6 ? +(n/1e6).toFixed(1)+'jt' : Math.round(n/1e3)+'rb';
     let h = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small class="b-dow">${d}</small>`).join('') + '<span></span>'.repeat(new Date(y,m-1,1).getDay());
     for (let d=1; d<=new Date(y,m,0).getDate(); d++){
@@ -1156,25 +1225,74 @@
       h += `<button type="button" class="day-c ${i?'has-in':''} ${o?'has-out':''} ${tgl===bHari?'sel':''}" data-t="${tgl}"><b>${d}</b>${i?`<small class="in">${singkat(i)}</small>`:''}${o?`<small class="out">${singkat(o)}</small>`:''}</button>`;
     }
     $('#bCal').innerHTML = h;
-    const list = rows.filter(r => (!bHari || r.tanggal===bHari) && (!bKat || r.jenis+(r.kategori||'Lainnya')===bKat)).reverse();
-    $('#bJudul').textContent = bHari ? 'Mutasi ' + bHari.split('-').reverse().join('/') : 'Semua mutasi bulan ini';
-    $('#bList').innerHTML = bRows===null ? '<p class="b-hint">Memuat…</p>' : list.map(r =>
-      `<div class="b-row" data-b="${r.baris}" role="button" tabindex="0"><div><span>${esc(r.ket)}</span><small>${r.tanggal.split('-').reverse().join('/')} · ${r.jenis} · ${esc(r.kategori)} · Saldo ${uang(r.saldo)}</small></div><b class="${r.jenis==='CR'?'in':'out'}">${r.jenis==='CR'?'+':'-'}${rupiah(r.nominal)} ✏️</b></div>`).join('') || '<p class="b-hint">Belum ada mutasi.</p>';
+    const list = rows.filter(r => (!bHari || r.tanggal===bHari) && (!bKat || r.jenis+(r.kategori||'Lainnya')===bKat) && (!bSumber || dasar(r.ket)===bSumber)).reverse();
+    $('#bJudul').textContent = bSumber ? 'Semua dari sumber sama (bulan ini)' : bHari ? 'Mutasi ' + bHari.split('-').reverse().join('/') : 'Semua mutasi bulan ini';
+    $('#bList').innerHTML = bRows===null ? '<p class="b-hint">Memuat…</p>' : !list.length ? '<p class="b-hint">Belum ada mutasi.</p>' :
+      `<table class="tbl"><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Masuk</th><th>Keluar</th><th class="lebar">Saldo</th><th></th></tr></thead><tbody>${list.map(r =>
+      `<tr data-b="${r.baris}" tabindex="0"><td>${r.tanggal.slice(8)}/${r.tanggal.slice(5,7)}</td><td class="ket">${esc(r.ket)}<small>${esc(r.kategori)}</small><small class="sempit">Saldo ${uang(r.saldo)}</small></td><td class="in">${r.jenis==='CR'?rupiah(r.nominal):''}</td><td class="out">${r.jenis==='DB'?rupiah(r.nominal):''}</td><td class="lebar">${uang(r.saldo)}</td><td>✏️</td></tr>`).join('')}</tbody></table>`;
   }
+  let bSumber = '', kBln = new Date().toLocaleDateString('en-CA').slice(0,7), kSrc = '', kHari = '', kItems = [];
+  const dasar = t => String(t).replace(/\s*\(.*\)\s*$/, '').trim() || '(tanpa keterangan)';
+  const namaBulan = b => new Date(b+'-15').toLocaleDateString('id-ID',{month:'long',year:'numeric'});
   async function muatBca(){
     renderBca();
-    try { bInfo = await api('getBca'); bRows = bInfo.rows; }
+    const k = bankKey;
+    try { const d = await api('getBca'); if (k!==bankKey) return; bInfo = d; bRows = d.rows; }
     catch(e){ bRows = []; toast('Gagal memuat mutasi: ' + e.message); }
     renderBca();
   }
+  function ambilBank(k){ const lama = bankKey; bankKey = k; const p = api('getBca'); bankKey = lama; return p; }
+  async function muatGabung(){
+    const bulan = kBln;
+    $('#pageRing').innerHTML = '<section class="card bca">Memuat…</section>'; $('#kList').innerHTML = 'Memuat…';
+    try {
+      const [m, bca, jago] = await Promise.all([api('getData', bulan), ambilBank('bca'), ambilBank('jago')]);
+      if (bulan!==kBln) return;
+      const bank = (d,src) => d.rows.filter(r => r.tanggal.startsWith(bulan)).map(r => ({tanggal:r.tanggal, ket:r.ket, src, masuk:r.jenis==='CR'?r.nominal:0, keluar:r.jenis==='DB'?r.nominal:0}));
+      kItems = m.rows.map(r => ({tanggal:r.tanggal, ket:r.catatan||r.kategori, src:'galdinane', masuk:r.jenis==='Pemasukan'?r.nominal:0, keluar:r.jenis==='Pengeluaran'?r.nominal:0}))
+        .concat(bank(bca,'ATM BCA'), bank(jago,'ATM Jago'));
+      const akhir = d => { const r = d.rows.filter(x => x.tanggal.slice(0,7)<=bulan); return r.length ? r[r.length-1].saldo : d.awal; };
+      const kartu = (judul, saldo, src) => { const r = kItems.filter(x => x.src===src);
+        return `<section class="card bca"><h2>${judul}</h2><div class="b-sum"><div>Saldo<b>${rupiahS(saldo)}</b></div><div>Masuk<b class="in">${rupiah(r.reduce((a,x)=>a+x.masuk,0))}</b></div><div>Keluar<b class="out">${rupiah(r.reduce((a,x)=>a+x.keluar,0))}</b></div></div></section>`; };
+      $('#pageRing').innerHTML = `<h2>Ringkasan ${namaBulan(bulan)}</h2>` + kartu('👛 galdinane (semua dompet, saldo terkini)', m.saldo, 'galdinane') + kartu('🏧 ATM BCA', akhir(bca), 'ATM BCA') + kartu('🟢 ATM Jago Syariah', akhir(jago), 'ATM Jago')
+        + '<p class="b-hint">Saldo tidak dijumlahkan, karena dompet galdinane bisa memuat uang yang sama dengan rekening.</p>';
+    } catch(e){ $('#pageRing').innerHTML = `<section class="card bca">Gagal memuat: ${esc(e.message)}</section>`; kItems = []; }
+    renderKal();
+  }
+  function renderKal(){
+    const [y,mo] = kBln.split('-').map(Number), data = kItems.filter(x => !kSrc || x.src===kSrc);
+    $('#kBulan').textContent = namaBulan(kBln);
+    $('#kSrc').innerHTML = ['','galdinane','ATM BCA','ATM Jago'].map(x => `<button type="button" class="${x===kSrc?'on':''}" data-src="${x}">${x||'Semua'}</button>`).join('');
+    let h = ['Min','Sen','Sel','Rab','Kam','Jum','Sab'].map(d => `<small class="b-dow">${d}</small>`).join('') + '<span></span>'.repeat(new Date(y,mo-1,1).getDay());
+    for (let d=1; d<=new Date(y,mo,0).getDate(); d++){
+      const t = kBln+'-'+String(d).padStart(2,'0'), r = data.filter(x => x.tanggal===t);
+      h += `<button type="button" class="day-c ${r.some(x=>x.masuk)?'has-in':''} ${r.some(x=>x.keluar)?'has-out':''} ${t===kHari?'sel':''}" data-t="${t}"><b>${d}</b>${r.length?`<small>${r.length}×</small>`:''}</button>`;
+    }
+    $('#kCal').innerHTML = h;
+    $('#kList').innerHTML = data.filter(x => !kHari || x.tanggal===kHari).sort((a,b) => b.tanggal.localeCompare(a.tanggal)).map(x =>
+      `<div class="b-row"><div><span>${esc(x.ket)}</span><small>${x.tanggal.split('-').reverse().join('/')} · ${x.src}</small></div><b class="${x.masuk?'in':x.keluar?'out':''}">${x.masuk?'+'+rupiah(x.masuk):x.keluar?'-'+rupiah(x.keluar):'⇄'}</b></div>`).join('') || '<p class="b-hint">Tidak ada transaksi.</p>';
+  }
+  $('#pageKal').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const {n, src, t} = b.dataset;
+    if (n){ const [y,m] = kBln.split('-').map(Number); kBln = new Date(y,m-1+Number(n),15).toLocaleDateString('en-CA').slice(0,7); kHari = ''; muatGabung(); }
+    else { if (src!==undefined){ kSrc = src; kHari = ''; } else if (t) kHari = kHari===t ? '' : t; renderKal(); }
+  });
+  $('#bBulanan').onclick = e => { const b = e.target.closest('[data-bln]'); if (b){ bBulan = b.dataset.bln; bHari = bKat = bSumber = ''; renderBca(); } };
+  $('#bUlang').onclick = e => { const b = e.target.closest('[data-s]'); if (b){ bSumber = bSumber===b.dataset.s ? '' : b.dataset.s; bHari = bKat = ''; renderBca(); } };
   function pindah(p){
-    if (p===halaman) return;
+    if (p===halaman || p<0 || p>4) return;
     halaman = p;
-    $('#pageMain').hidden = p===1; $('#pageBca').hidden = p===0; document.querySelector('.dock').hidden = p===1;
+    document.body.dataset.tab = p;
+    const id = ['#pageRing','#pageMain','#pageKal','#pageBca','#pageBca'][p];
+    ['#pageRing','#pageMain','#pageKal','#pageBca'].forEach(x => $(x).hidden = x!==id);
+    document.querySelector('.dock').hidden = p!==1;
     document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('on', +b.dataset.p===p));
-    if (!calm()) $(p?'#pageBca':'#pageMain').animate([{opacity:0,transform:`translateX(${p?60:-60}px)`},{opacity:1,transform:'none'}], {duration:300,easing:'ease-out'});
+    if (!calm()) $(id).animate([{opacity:0,transform:'translateX(40px)'},{opacity:1,transform:'none'}], {duration:250,easing:'ease-out'});
     sfx('month'); window.scrollTo(0,0);
-    if (p) muatBca();
+    if (p===1) load();
+    else if (p===0 || p===2) muatGabung();
+    else { bankKey = p===4 ? 'jago' : 'bca'; bRows = null; bInfo = {awal:0, bank:null}; bHari = bKat = bSumber = ''; $('#bImp').textContent = 'Data bulan yang ada di file akan menggantikan data bulan itu di sheet.'; $('#bMsg').textContent = $('#bText').value = ''; muatBca(); }
   }
   document.querySelectorAll('.tabs button').forEach(b => b.onclick = () => pindah(+b.dataset.p));
   let geser = null;
@@ -1184,7 +1302,7 @@
   document.querySelector('.app').addEventListener('touchend', e => {
     if (!geser) return;
     const dx = e.changedTouches[0].clientX-geser[0], dy = e.changedTouches[0].clientY-geser[1];
-    if (Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.5) pindah(dx<0?1:0);
+    if (Math.abs(dx)>70 && Math.abs(dx)>Math.abs(dy)*1.5) pindah(halaman + (dx<0?1:-1));
   }, {passive:true});
   function geserBulan(n){
     const [y,m] = bBulan.split('-').map(Number);
@@ -1194,7 +1312,15 @@
   $('#bNext').onclick = () => geserBulan(1);
   $('#bCal').onclick = e => { const b = e.target.closest('[data-t]'); if (b){ bHari = bHari===b.dataset.t ? '' : b.dataset.t; renderBca(); } };
   let bKat = '', ePilih = null;
-  DEMO.updateBca = DEMO.deleteBca = DEMO.setAwalBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
+  DEMO.updateBca = DEMO.deleteBca = DEMO.setAwalBca = DEMO.setAcuanBca = () => { throw new Error('Hubungkan ke Google Sheet dulu'); };
+  async function ubahAcuan(){
+    const b = bBulan, cur = (bInfo.acuan || {})[b];
+    const x = prompt('Saldo akhir ' + namaBulan(b) + ' menurut bank (contoh: 4.920.350,58). Kosongkan untuk menghapus acuan.', cur == null ? '' : String(cur).replace('.',','));
+    if (x===null) return;
+    const n = x.trim()==='' ? null : Number(x.replace(/Rp|\s|\./gi,'').replace(',','.'));
+    if (n!==null && !isFinite(n)) return toast('Isi angka yang benar');
+    try { await api('setAcuanBca', {bulan:b, nilai:n}); sfx('income'); muatBca(); } catch(e){ toast('Gagal: ' + e.message); }
+  }
   async function ubahAwal(){
     const x = prompt('Saldo awal (contoh: 4.922.850,58)', String(bInfo.awal).replace('.',','));
     if (x===null) return;
@@ -1277,7 +1403,7 @@
       msg(`Menyimpan ${data.rows.length} transaksi…`);
       const h = await api('importBca', data);
       if (data.rows.length) bBulan = data.rows[data.rows.length-1].tanggal.slice(0,7);
-      bHari = ''; msg(h.tambah + ' transaksi masuk ke sheet "atm bca"'); sfx('income'); muatBca();
+      bHari = ''; msg(h.tambah + ' transaksi masuk ke sheet mutasi'); sfx('income'); muatBca();
     } catch(err){ msg('Gagal: ' + err.message); sfx('error'); }
     e.target.value = '';
   };
@@ -1326,15 +1452,17 @@
   $('#sOff').onclick = () => { try { localStorage.removeItem('apiUrl'); localStorage.removeItem('pin'); } catch(e){} location.reload(); };
 
   function tema(t){
-    document.documentElement.dataset.theme = t;
+    document.documentElement.dataset.theme = t; $('#sTema').value = t;
     $('#themeBtn').textContent = t==='light' ? '🌙' : '☀️';
     document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t==='light' ? '#F4F6FF' : '#080B1F');
   }
-  tema(ambil('tema') || 'dark');
+  tema(ambil('tema') || 'light');
   $('#themeBtn').onclick = () => {
     const t = document.documentElement.dataset.theme==='light' ? 'dark' : 'light';
     tema(t); try { localStorage.setItem('tema', t); } catch(e){}
   };
+
+  $('#sTema').onchange = e => { tema(e.target.value); try { localStorage.setItem('tema', e.target.value); } catch(x){} };
 
   const HADIS = [
     ['Tanggung jawab pemimpin keluarga','“Setiap kalian adalah pemimpin dan setiap kalian akan dimintai pertanggungjawaban atas yang dipimpinnya.”','HR. Bukhari No. 7138 dan Muslim No. 1829'],
