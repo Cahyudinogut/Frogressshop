@@ -75,10 +75,29 @@ button{cursor:pointer}
   width:100%;border:1px solid #dce5e9;border-radius:10px;padding:11px;
   background:white;color:var(--text);min-width:0}
 .toolbar select{width:auto;max-width:100%}
-.table-wrap{overflow-x:auto}
+.table-wrap{overflow-x:auto;min-width:0}
 table{border-collapse:collapse;width:100%;font-size:13px}
 th,td{text-align:left;padding:12px 10px;border-bottom:1px solid var(--line);
   white-space:nowrap}
+.ledger-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:12px}
+.ledger-tools select,.ledger-tools input{border:1px solid #dce5e9;border-radius:10px;
+  padding:9px;background:#fff;color:var(--text);min-width:0}
+.ledger-table{table-layout:fixed}
+.ledger-table th:nth-child(1),.ledger-table td:nth-child(1){width:88px}
+.ledger-table th:nth-child(2),.ledger-table td:nth-child(2){width:auto;white-space:normal;overflow-wrap:anywhere;word-break:break-word}
+.ledger-table th:nth-child(3),.ledger-table td:nth-child(3),
+.ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:105px}
+.ledger-table th:nth-child(5),.ledger-table td:nth-child(5){width:115px}
+.ledger-table.density-compact{font-size:11px}
+.ledger-table.density-compact th,.ledger-table.density-compact td{padding:6px 5px;line-height:1.3}
+.ledger-table.density-normal th,.ledger-table.density-normal td{padding:9px 7px;line-height:1.4}
+.ledger-table.density-wide th,.ledger-table.density-wide td{padding:13px 10px;line-height:1.55}
+.repeat-report{margin-top:16px}
+.repeat-report h3{margin-bottom:8px}
+.action-buttons{display:flex;gap:5px;white-space:nowrap}
+.action-buttons .btn{padding:7px 9px;font-size:11px}
+.category-add{display:flex;gap:7px;align-items:center}
+.category-add button{white-space:nowrap}
 th{color:var(--muted);font-weight:650;background:#fafcfc}
 .amount-in{color:var(--green);font-weight:700}
 .amount-out{color:var(--red);font-weight:700}
@@ -138,6 +157,18 @@ th{color:var(--muted);font-weight:650;background:#fafcfc}
   .form-grid{grid-template-columns:1fr}
   .field.full{grid-column:auto}
   .toolbar select{flex:1}
+  .ledger-tools>*{flex:1 1 42%;width:100%}
+  .ledger-table{font-size:11px}
+  .ledger-table th,.ledger-table td{padding:7px 5px;white-space:normal}
+  .ledger-table th:nth-child(1),.ledger-table td:nth-child(1){width:64px}
+  .ledger-table th:nth-child(3),.ledger-table td:nth-child(3),
+  .ledger-table th:nth-child(4),.ledger-table td:nth-child(4){width:76px}
+  .ledger-table th:nth-child(5),.ledger-table td:nth-child(5){width:88px}
+  .ledger-table td:nth-child(2){overflow-wrap:anywhere;word-break:break-word}
+  .ledger-table.density-compact th,.ledger-table.density-compact td{padding:5px 3px;font-size:10px}
+  .ledger-table.density-wide th,.ledger-table.density-wide td{padding:10px 6px;font-size:12px}
+  #transactionRows td{white-space:normal;overflow-wrap:anywhere}
+  #transactionRows td:last-child{min-width:112px}
 }
 @media(max-width:380px){
   .wallet-grid{grid-template-columns:1fr 1fr}
@@ -227,7 +258,7 @@ th{color:var(--muted);font-weight:650;background:#fafcfc}
             <input type="month" id="monthFilter" onchange="renderTransactions()">
           </div>
           <div class="table-wrap"><table>
-            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Dompet</th><th>Nominal</th><th>Catatan</th><th></th></tr></thead>
+            <thead><tr><th>Tanggal</th><th>Jenis</th><th>Kategori</th><th>Dompet</th><th>Nominal</th><th>Catatan</th><th>Aksi</th></tr></thead>
             <tbody id="transactionRows"></tbody>
           </table></div>
         </div>
@@ -271,10 +302,33 @@ th{color:var(--muted);font-weight:650;background:#fafcfc}
             <div class="card"><div class="label">Kredit / masuk</div><div class="value positive" id="ledgerCredit">Rp 0</div></div>
             <div class="card"><div class="label">Debit / keluar</div><div class="value negative" id="ledgerDebit">Rp 0</div></div>
           </div>
-          <div class="section table-wrap"><table>
-            <thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kredit</th><th>Debit</th><th>Saldo</th></tr></thead>
+          <div class="ledger-tools">
+            <div class="field" style="flex:1 1 150px"><label>Filter bulan</label>
+              <input type="month" id="ledgerMonthFilter" onchange="renderLedgerRows()"></div>
+            <div class="field" style="flex:1 1 150px"><label>Ukuran kolom</label>
+              <select id="ledgerDensity" onchange="renderLedgerRows()">
+                <option value="compact">Ringkas</option>
+                <option value="normal" selected>Normal</option>
+                <option value="wide">Luas</option>
+              </select></div>
+            <button class="btn btn-light" onclick="clearLedgerMonth()">Semua bulan</button>
+          </div>
+          <div class="section table-wrap"><table id="ledgerTable" class="ledger-table density-normal">
+            <thead><tr><th>Tanggal</th><th>Keterangan / ID</th><th>Kredit</th><th>Debit</th><th>Saldo</th></tr></thead>
             <tbody id="ledgerRows"></tbody>
           </table></div>
+          <div class="panel repeat-report" style="box-shadow:none;padding:12px;border:1px solid var(--line)">
+            <h3>Transaksi berulang antarbulan</h3>
+            <div class="muted">Mendeteksi keterangan yang sama pada dua bulan berbeda. Hanya laporan, tidak menghapus transaksi.</div>
+            <div class="ledger-tools">
+              <div class="field" style="flex:1 1 130px"><label>Bulan pertama</label><input type="month" id="repeatMonthA" value="2026-11" onchange="renderRepeatedReport()"></div>
+              <div class="field" style="flex:1 1 130px"><label>Bulan kedua</label><input type="month" id="repeatMonthB" value="2026-12" onchange="renderRepeatedReport()"></div>
+            </div>
+            <div class="table-wrap section"><table>
+              <thead><tr><th>Keterangan</th><th>Jumlah A</th><th>Total A</th><th>Jumlah B</th><th>Total B</th></tr></thead>
+              <tbody id="repeatRows"></tbody>
+            </table></div>
+          </div>
         </div>
       </section>
 
@@ -344,12 +398,10 @@ th{color:var(--muted);font-weight:650;background:#fafcfc}
         </select></div>
       <div class="field"><label>Tanggal</label><input type="date" id="txDate"></div>
       <div class="field" id="categoryField"><label>Kategori</label>
-        <select id="txCategory">
-          <option>Makanan</option><option>Transportasi</option><option>Belanja</option>
-          <option>Tagihan</option><option>Rumah tangga</option><option>Pendidikan</option>
-          <option>Kesehatan</option><option>Bisnis Frogress</option><option>Gaji</option>
-          <option>Penjualan</option><option>Lainnya</option>
-        </select></div>
+        <div class="category-add">
+          <select id="txCategory" style="flex:1;min-width:0"></select>
+          <button type="button" class="btn btn-light" onclick="addCustomCategory()">＋ Baru</button>
+        </div></div>
       <div class="field"><label>Nominal (Rp)</label>
         <input type="number" id="txAmount" min="1" placeholder="0"></div>
       <div class="field"><label>Dompet asal</label>
@@ -484,7 +536,7 @@ async function initializeApp(){
 }
 function renderAll(){
   renderWallets();renderDashboard();renderTransactions();
-  renderCalendar();renderReconciliations();fillWalletOptions();
+  renderCalendar();renderReconciliations();fillWalletOptions();fillCategoryOptions();
 }
 function getWalletBalance(name){
   const w=state.wallets.find(x=>x.name===name);
@@ -538,25 +590,66 @@ function renderTransactions(){
     <td>${escapeHtml(t.category||"Transfer")}</td><td>${escapeHtml(t.wallet||"")}
     ${t.toWallet?" → "+escapeHtml(t.toWallet):""}</td>
     <td class="${t.type==="Pemasukan"?"amount-in":t.type==="Pengeluaran"?"amount-out":""}">${rupiah(t.amount)}</td>
-    <td>${escapeHtml(t.note||"")}</td><td><button class="btn btn-danger" onclick="deleteTransaction('${escapeHtml(t.id)}')">Hapus</button></td></tr>
+    <td>${escapeHtml(t.note||"")}</td>
+    <td><div class="action-buttons">
+      <button class="btn btn-light" onclick="editTransaction('${escapeHtml(t.id)}')">Edit</button>
+      <button class="btn btn-danger" onclick="deleteTransaction('${escapeHtml(t.id)}')">Hapus</button>
+    </div></td></tr>
   `).join("")||'<tr><td colspan="7" class="empty">Tidak ada transaksi.</td></tr>';
 }
 function openTransaction(t=null){
+  fillCategoryOptions();
   $("editId").value=t?.id||"";
   $("transactionModalTitle").textContent=t?"Ubah transaksi":"Catat transaksi";
   $("txType").value=t?.type||"Pengeluaran";
   $("txDate").value=t?.date||today();
   $("txAmount").value=t?.amount||"";
-  $("txCategory").value=t?.category||"Makanan";
   $("txWallet").value=t?.wallet||state.wallets[0]?.name||"";
   $("txToWallet").value=t?.toWallet||state.wallets[1]?.name||"";
   $("txNote").value=t?.note||"";
+  fillCategoryOptions(t?.category||"");
+  $("txType").onchange=()=>{updateTransactionForm();fillCategoryOptions();};
   updateTransactionForm();openModal("transactionModal");
+}
+function editTransaction(id){
+  const t=state.transactions.find(x=>String(x.id)===String(id));
+  if(!t)return alert("Transaksi tidak ditemukan.");
+  openTransaction(t);
 }
 function updateTransactionForm(){
   const transfer=$("txType").value==="Transfer";
   $("categoryField").style.display=transfer?"none":"flex";
   $("toWalletField").style.display=transfer?"flex":"none";
+}
+function fillCategoryOptions(selected=""){
+  const type=$("txType").value;
+  const cats=state.categories.filter(c=>
+    typeof c==="string" || !c.type || c.type==="Semua" || c.type===type
+  ).map(c=>typeof c==="string"?c:c.name);
+  const defaults=["Makanan","Transportasi","Belanja","Tagihan","Rumah tangga",
+    "Pendidikan","Kesehatan","Bisnis Frogress","Gaji","Penjualan","Lainnya"];
+  const names=[...new Set([...defaults,...cats,selected].filter(Boolean))];
+  $("txCategory").innerHTML=names.map(c=>
+    `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`
+  ).join("");
+  if(selected && !names.includes(selected)){
+    $("txCategory").insertAdjacentHTML("beforeend",
+      `<option value="${escapeHtml(selected)}">${escapeHtml(selected)}</option>`);
+  }
+  $("txCategory").value=selected||names[0]||"Lainnya";
+}
+async function addCustomCategory(){
+  const name=prompt("Nama kategori baru:");
+  if(!name||!name.trim())return;
+  const clean=name.trim();
+  const type=$("txType").value;
+  if(type==="Transfer")return alert("Kategori tidak diperlukan untuk transfer.");
+  try{
+    await api("addCategory",{name:clean,type:type});
+    state.categories.push(clean);
+    fillCategoryOptions(clean);
+    alert("Kategori berhasil ditambahkan.");
+  }catch(e){alert("Kategori belum tersimpan. Pastikan fungsi addCategory sudah ditambahkan ke Code.gs.\n"+e.message)}
 }
 async function saveTransaction(){
   const type=$("txType").value,amount=Number($("txAmount").value);
@@ -645,13 +738,54 @@ async function loadLedger(){
     $("ledgerOpening").textContent=rupiah(data.openingBalance);
     $("ledgerCredit").textContent=rupiah(data.totalCredit);
     $("ledgerDebit").textContent=rupiah(data.totalDebit);
-    $("ledgerRows").innerHTML=state.ledgers.map(r=>`
-      <tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.description)}</td>
-      <td class="amount-in">${r.direction==="CR"?rupiah(r.amount):"—"}</td>
-      <td class="amount-out">${r.direction==="DB"?rupiah(r.amount):"—"}</td>
-      <td>${rupiah(r.balance)}</td></tr>
-    `).join("")||'<tr><td colspan="5" class="empty">Belum ada mutasi.</td></tr>';
+    if(!$("ledgerMonthFilter").value)$("ledgerMonthFilter").value="2026-12";
+    renderLedgerRows();
+    renderRepeatedReport();
   }catch(e){$("ledgerRows").innerHTML=`<tr><td colspan="5">${escapeHtml(e.message)}</td></tr>`}
+}
+function clearLedgerMonth(){
+  $("ledgerMonthFilter").value="";
+  renderLedgerRows();
+}
+function renderLedgerRows(){
+  const month=$("ledgerMonthFilter").value;
+  const density=$("ledgerDensity").value;
+  const table=$("ledgerTable");
+  table.className="ledger-table density-"+density;
+  const rows=state.ledgers.filter(r=>!month||(r.date||"").startsWith(month));
+  $("ledgerRows").innerHTML=rows.map(r=>`
+    <tr><td>${escapeHtml(r.date)}</td><td>${escapeHtml(r.description||"—")}<div class="muted">${escapeHtml(r.id||"")}</div></td>
+    <td class="amount-in">${r.direction==="CR"?rupiah(r.amount):"—"}</td>
+    <td class="amount-out">${r.direction==="DB"?rupiah(r.amount):"—"}</td>
+    <td>${rupiah(r.balance)}</td></tr>
+  `).join("")||'<tr><td colspan="5" class="empty">Tidak ada mutasi pada periode ini.</td></tr>';
+}
+function normalizeLedgerDescription(s){
+  return String(s||"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim().replace(/\\s+/g," ");
+}
+function renderRepeatedReport(){
+  const a=$("repeatMonthA").value,b=$("repeatMonthB").value;
+  if(!a||!b||a===b){
+    $("repeatRows").innerHTML='<tr><td colspan="5" class="empty">Pilih dua bulan yang berbeda.</td></tr>';
+    return;
+  }
+  const groups={};
+  state.ledgers.forEach(r=>{
+    const month=(r.date||"").slice(0,7);
+    if(month!==a&&month!==b)return;
+    const key=normalizeLedgerDescription(r.description);
+    if(!key)return;
+    if(!groups[key])groups[key]={label:r.description,aCount:0,aTotal:0,bCount:0,bTotal:0};
+    const g=groups[key];
+    if(month===a){g.aCount++;g.aTotal+=Number(r.amount)||0;}
+    if(month===b){g.bCount++;g.bTotal+=Number(r.amount)||0;}
+  });
+  const rows=Object.values(groups).filter(g=>g.aCount&&g.bCount)
+    .sort((x,y)=>(y.aCount+y.bCount)-(x.aCount+x.bCount));
+  $("repeatRows").innerHTML=rows.map(g=>`
+    <tr><td>${escapeHtml(g.label)}</td><td>${g.aCount}</td><td>${rupiah(g.aTotal)}</td>
+    <td>${g.bCount}</td><td>${rupiah(g.bTotal)}</td></tr>
+  `).join("")||'<tr><td colspan="5" class="empty">Tidak ditemukan keterangan yang berulang di kedua bulan.</td></tr>';
 }
 function openLedgerEntry(){
   $("ledgerDate").value=today();$("ledgerAmount").value="";
